@@ -1,0 +1,172 @@
+{
+ "weights": [
+  {
+   "at": "2026-11-11T07:00:00+08:00",
+   "value": 71.45,
+   "unit": "kg",
+   "note": "Starting point for this tracking period"
+  },
+  {
+   "at": "2026-11-12T07:00:00+08:00",
+   "value": 70.05,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-13T07:00:00+08:00",
+   "value": 70.2,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-14T07:00:00+08:00",
+   "value": 70.25,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-15T07:00:00+08:00",
+   "value": 70.05,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-16T07:00:00+08:00",
+   "value": 70.2,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-17T07:00:00+08:00",
+   "value": 70.05,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-18T07:00:00+08:00",
+   "value": 70.0,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-19T07:00:00+08:00",
+   "value": 69.8,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-20T07:00:00+08:00",
+   "value": 69.75,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-21T07:00:00+08:00",
+   "value": 69.85,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-22T07:00:00+08:00",
+   "value": 69.85,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-23T07:00:00+08:00",
+   "value": 69.8,
+   "unit": "kg",
+   "note": "Daily reading"
+  },
+  {
+   "at": "2026-11-23T07:30:00+08:00",
+   "value": 69.25,
+   "unit": "kg",
+   "note": "Separate reading after bowel movement"
+  },
+  {
+   "at": "2026-11-24T07:00:00+08:00",
+   "value": 69.45,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-25T07:00:00+08:00",
+   "value": 69.2,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-26T07:00:00+08:00",
+   "value": 69.2,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-27T07:00:00+08:00",
+   "value": 69.4,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-28T07:00:00+08:00",
+   "value": 68.8,
+   "unit": "kg",
+   "note": ""
+  },
+  {
+   "at": "2026-11-29T07:00:00+08:00",
+   "value": 68.7,
+   "unit": "kg",
+   "note": "After bowel movement"
+  },
+  {
+   "at": "2026-11-30T15:00:00+08:00",
+   "value": 68.9,
+   "unit": "kg",
+   "note": "Weighed later in the day; not a standard morning reading"
+  },
+  {
+   "at": "2026-12-01T07:00:00+08:00",
+   "value": 68.6,
+   "unit": "kg",
+   "note": "Morning / upon waking"
+  },
+  {
+   "at": "2026-12-01T18:00:00+08:00",
+   "value": 68.4,
+   "unit": "kg",
+   "note": "Separate reading before dinner"
+  },
+  {
+   "at": "2026-12-02T07:00:00+08:00",
+   "value": 68.25,
+   "unit": "kg",
+   "note": "Morning / upon waking"
+  },
+  {
+   "at": "2026-12-03T07:00:00+08:00",
+   "value": 68.05,
+   "unit": "kg",
+   "note": "Morning; after bowel movement"
+  },
+  {
+   "at": "2026-12-04T07:00:00+08:00",
+   "value": 68.35,
+   "unit": "kg",
+   "note": "Morning / upon waking"
+  },
+  {
+   "at": "2026-12-06T12:00:00+08:00",
+   "value": 68.7,
+   "unit": "kg",
+   "note": "Weighing time not specified"
+  },
+  {
+   "at": "2026-12-07T07:00:00+08:00",
+   "value": 68.4,
+   "unit": "kg",
+   "note": "Morning / upon waking"
+  }
+ ]
+}

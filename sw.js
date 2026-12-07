@@ -1,4 +1,4 @@
-const CACHE = 'homefit-v5';
+const CACHE = 'homefit-v6';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'img/armcircle-0.jpg','img/armcircle-1.jpg','img/bwsquat-0.jpg','img/bwsquat-1.jpg','img/curl-0.jpg','img/curl-1.jpg','img/deadbug-0.jpg','img/deadbug-1.jpg','img/floor-0.jpg','img/floor-1.jpg','img/goblet-0.jpg','img/goblet-1.jpg','img/hipstretch-0.jpg','img/hipstretch-1.jpg','img/lunge-0.jpg','img/lunge-1.jpg','img/plank-0.jpg','img/plank-1.jpg','img/press-0.jpg','img/press-1.jpg','img/rdl-0.jpg','img/rdl-1.jpg','img/revcrunch-0.jpg','img/revcrunch-1.jpg','img/row-0.jpg','img/row-1.jpg','img/shrug-0.jpg','img/shrug-1.jpg','img/shstretch-0.jpg','img/shstretch-1.jpg'];
 

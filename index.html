@@ -418,7 +418,7 @@ function walkSheet(id,kind){
  <div class="grid2"><div>${fld('Distance km (optional)','wd',w?w.dist:'','inputmode="decimal"')}</div><div>${fld('Steps (optional)','ws',w?w.steps:'','inputmode="numeric"')}</div></div>
  ${fld('Date & time','wt',toLocalInput(w?w.at:new Date()),'type="datetime-local"')}
  ${fld('Notes (optional)','wn',w?w.note:'')}
- <button class="btn full" style="margin-top:14px" data-act="saveWalk" data-id="${id||''}">Save walk</button>`);
+ <button class="btn full" style="margin-top:14px" data-act="saveWalk" data-id="${id||''}">Save walk</button>${w?`<button class="btn full ghost" style="margin-top:8px" data-act="delWalkAsk" data-id="${esc(w.id)}">Delete this ${kd==='run'?'run':'walk'}</button>`:''}`);
 }
 function mealSheet(id){
  const f=id?S.food.find(x=>x.id===id):null,h=new Date().getHours();
@@ -510,14 +510,14 @@ function viewToday(){
  const strip=[0,1,2,3,4,5,6].map(i=>{const d=new Date(monday(now).getTime()+i*DAY),pp=planFor(d),lt=pp==='A'||pp==='B'?pp:pp==='rest'?'–':pp==='run'?'R':'W';
   return `<div class="day ${dayDone(d)?'done':''} ${dkey(d)===dkey(now)?'today':''}">${WD[i]}<i>${dayDone(d)?'✓':lt}</i></div>`}).join('');
  const lw=latest('weight'),lc=latest('waist'),wm=walkMinWeek(wk),ns=sessionsInWeek(wk).length;
- const recent=[...doneSessions().map(s=>({t:s.completedAt,x:`${PLAN_TITLE[s.plan].split(':')[0]}${s.light?' (light)':''}`,y:`${Math.round(s.durationSec/60)} min · ${s.sets.filter(z=>z.done).length} sets`})),...S.walks.map(w=>({t:w.at,x:w.kind==='run'?'Run':'Walk',y:`${w.min} min${w.steps?' · '+w.steps+' steps':''}`}))].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,4);
+ const recent=[...doneSessions().map(s=>({t:s.completedAt,id:s.id,del:'delSession',x:`${PLAN_TITLE[s.plan].split(':')[0]}${s.light?' (light)':''}`,y:`${Math.round(s.durationSec/60)} min · ${s.sets.filter(z=>z.done).length} sets`})),...S.walks.map(w=>({t:w.at,id:w.id,del:'delWalkAsk',x:w.kind==='run'?'Run':'Walk',y:`${w.min} min${w.steps?' · '+w.steps+' steps':''}`}))].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,4);
  return `<h1>${greet}${S.profile.name?', '+esc(S.profile.name):''}</h1><div class="mut">${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div>
  ${main}${missed}<div class="tip" style="margin-top:10px">${esc(phaseText())}</div>
  <div class="card"><div class="row sp"><h3>This week</h3><span class="mut sm">${ns} strength session${ns===1?'':'s'}</span></div><div class="strip" style="margin-top:8px">${strip}</div></div>
  <div class="grid3"><div class="metric"><span>Weight</span><b>${lw?round(mval(lw))+' '+wU():'–'}</b></div><div class="metric"><span>Waist</span><b>${lc?round(mval(lc))+' '+cU():'–'}</b></div><div class="metric"><span>Walk + run / wk</span><b>${wm}${S.profile.walkGoal?' / '+S.profile.walkGoal:''} min</b></div></div>
  <h2>Quick log</h2><div class="grid2"><button class="btn sec" data-act="sheet" data-s="weight">Log weight</button><button class="btn sec" data-act="sheet" data-s="waist">Log waist</button><button class="btn sec" data-act="sheet" data-s="walk">Log walk / run</button><button class="btn sec" data-act="sheet" data-s="meal">Log meal</button></div>
  <h2>Recommendations</h2>${recs().map(t=>`<div class="tip" style="margin-bottom:8px">${esc(t)}</div>`).join('')}
- ${recent.length?`<h2>Recent activity</h2><div class="card list">${recent.map(r=>`<div><div class="grow"><b>${esc(r.x)}</b><div class="mut sm">${esc(r.y)}</div></div><span class="mut sm">${fmtD(r.t)}</span></div>`).join('')}</div>`:''}`;
+ ${recent.length?`<h2>Recent activity</h2><div class="card list">${recent.map(r=>`<div><div class="grow"><b>${esc(r.x)}</b><div class="mut sm">${esc(r.y)}</div></div><span class="mut sm">${fmtD(r.t)}</span><button class="btn sm ghost" data-act="${r.del}" data-id="${esc(r.id)}">Delete</button></div>`).join('')}</div>`:''}`;
 }
 function walkTimerHtml(){
  const t=S.walkTimer,el=t?t.acc+(t.runStart?Date.now()-t.runStart:0):0;
@@ -526,6 +526,7 @@ function walkTimerHtml(){
 }
 function viewWorkouts(){
  const hist=[...S.sessions].reverse().slice(0,15);
+ const walks=[...S.walks].sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,15);
  const rtList=k=>`<div class="list">${ROUTINES[k].items.map((it,i)=>`<div data-act="ritem" data-k="${k}" data-i="${i}" style="cursor:pointer"><div class="thumb">${figure(POSES[it.p][POSES[it.p].length>1?1:0])}</div><div class="grow"><b>${esc(it.n)}</b><div class="mut sm">${itemSecs(it)} s${it.side?' · both sides':''}</div></div><span class="mut">›</span></div>`).join('')}</div>`;
  const planCard=p=>{const d=estParts(p);return `<div class="card"><div class="row sp"><h3>${esc(PLAN_TITLE[p])}</h3><span class="mut sm">~${d.total} min</span></div>
  <p class="mut sm" style="margin:2px 0 0">${durLine(p)}</p>
@@ -538,7 +539,8 @@ function viewWorkouts(){
  ${planCard('A')}${planCard('B')}
  <div class="card"><h3>Starting loads (editable)</h3><table><tr><th>Exercise</th><th>Start with</th></tr>${Object.keys(EX).filter(k=>EX[k].start).map(k=>`<tr><td>${esc(EX[k].name.replace('Dumbbell ',''))}</td><td>${startText(k)}</td></tr>`).join('')}<tr><td>Reverse lunge</td><td>bodyweight</td></tr><tr><td>Dead bug, plank, reverse crunch</td><td>bodyweight</td></tr></table>
  <p class="mut sm">Each exercise has its own load, and you can change it per set while you work out. Pick a weight you can control with good form. If a heavier weight is too hard, go back to the previous one.</p></div>
- <h2>History</h2>${hist.length?`<div class="card list">${hist.map(s=>`<div><div class="grow"><b>${esc(PLAN_TITLE[s.plan].split(':')[0])}${s.light?' (light)':''}${s.status!=='completed'?' ('+s.status+')':''}</b><div class="mut sm">${fmtD(s.completedAt||s.startedAt)} · ${Math.round(s.durationSec/60)} min · ${s.sets.filter(z=>z.done).length} sets${s.partial?' · partial':''}</div>${s.note?`<div class="sm">${esc(s.note)}</div>`:''}</div><button class="btn sm ghost" data-act="delSession" data-id="${s.id}">Delete</button></div>`).join('')}</div>`:`<div class="card mut c">Your finished workouts will show up here.</div>`}`;
+ <h2>History</h2>${hist.length?`<div class="card list">${hist.map(s=>`<div><div class="grow"><b>${esc(PLAN_TITLE[s.plan].split(':')[0])}${s.light?' (light)':''}${s.status!=='completed'?' ('+s.status+')':''}</b><div class="mut sm">${fmtD(s.completedAt||s.startedAt)} · ${Math.round(s.durationSec/60)} min · ${s.sets.filter(z=>z.done).length} sets${s.partial?' · partial':''}</div>${s.note?`<div class="sm">${esc(s.note)}</div>`:''}</div><button class="btn sm ghost" data-act="delSession" data-id="${s.id}">Delete</button></div>`).join('')}</div>`:`<div class="card mut c">Your finished workouts will show up here.</div>`}
+ <h2>Walks and runs</h2>${walks.length?`<div class="card list">${walks.map(w=>`<div><div class="grow"><b>${w.kind==='run'?'Run':'Walk'}</b><div class="mut sm">${fmtD(w.at)} · ${esc(w.min)} min${w.dist?' · '+esc(w.dist)+' km':''}${w.steps?' · '+esc(w.steps)+' steps':''}</div>${w.note?`<div class="sm">${esc(w.note)}</div>`:''}</div><button class="btn sm ghost" data-act="editWalk" data-id="${esc(w.id)}">Edit</button><button class="btn sm ghost" data-act="delWalkAsk" data-id="${esc(w.id)}">Delete</button></div>`).join('')}</div>`:`<div class="card mut c">Your logged walks and runs will show up here.</div>`}`;
 }
 function viewProgress(){
  const rngBtns=k=>`<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${[[7,'7d'],[30,'30d'],[90,'90d'],[0,'All']].map(([d,l])=>`<button class="chip ${ui.range[k]===d?'on':''}" data-act="range" data-k="${k}" data-d="${d}">${l}</button>`).join('')}</div>`;
@@ -779,7 +781,10 @@ const A_={
  delMeas(d){S.meas=S.meas.filter(m=>m.id!==d.id);save();closeSheet();render()},
  saveWalk(d){const m=parseInt($('#wm').value);if(!(m>0&&m<1000)){toast('Enter the walk duration in minutes.');return}
   const rec={id:d.id||uid(),at:new Date($('#wt').value||Date.now()).toISOString(),kind:$('#wk').value,min:m,dist:$('#wd').value.trim(),steps:$('#ws').value.trim(),note:$('#wn').value.trim()};
-  const i=S.walks.findIndex(w=>w.id===rec.id);if(i>=0)S.walks[i]=rec;else S.walks.push(rec);save();closeSheet();render();toast('Walk logged.')},
+  const i=S.walks.findIndex(w=>w.id===rec.id);if(i>=0)S.walks[i]=rec;else S.walks.push(rec);save();closeSheet();render();toast(i>=0?'Saved.':'Walk logged.')},
+ editWalk(d){walkSheet(d.id)},
+ delWalkAsk(d){const w=S.walks.find(x=>x.id===d.id);confirmSheet(`Delete this ${w&&w.kind==='run'?'run':'walk'}?`,'delWalk',`data-id="${esc(d.id)}"`)},
+ delWalk(d){S.walks=S.walks.filter(w=>w.id!==d.id);save();closeSheet();render();toast('Deleted.')},
  saveMeal(d){const f={id:d.id||uid(),at:new Date($('#ft').value||Date.now()).toISOString(),meal:$('#fm').value,desc:$('#fd').value.trim(),portion:$('#fp').value.trim(),protein:$('#fpr').value.trim(),fiber:$('#ffi').value.trim(),kcal:$('#fk')?$('#fk').value.trim():''};
   if(!f.desc&&!f.protein){toast('Add what you ate, or a protein amount.');return}
   const i=S.food.findIndex(x=>x.id===f.id);if(i>=0)S.food[i]=f;else S.food.push(f);save();closeSheet();render()},

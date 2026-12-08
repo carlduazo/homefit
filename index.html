@@ -171,7 +171,7 @@ const DEF_PLANS={
 };
 const PLAN_TITLE={A:'Workout A: Full body',B:'Workout B: Full body'};
 const SCHED_LABEL={S:'Strength (A/B)',walk30:'30-min walk',light:'Rest or light walk',run:'Running',long:'Longer walk',rest:'Rest'};
-const RUN_TEXT='Easy, conversational pace. New to running? Try run/walk intervals, for example 1 minute of easy running then 2 minutes walking, repeated for 15–25 minutes. Start with the guided pre-run warm-up (about 6 minutes), finish with 5 minutes of walking, then stretch gently. Build time slowly. Skip it if you feel unwell, and stop for chest pain, dizziness or unusual breathlessness.';
+const RUN_TEXT='Easy, conversational pace. New to running? Try run/walk intervals, for example 1 minute of easy running then 2 minutes walking, repeated for 15–25 minutes. Start with the guided pre-run warm-up (about 6 minutes) and finish with the post-run cooldown: an easy walk, then gentle stretches. Build time slowly. Skip it if you feel unwell, and stop for chest pain, dizziness or unusual breathlessness.';
 POSES.run=[P({h:[82,22],s:[80,36],arm:[[68,50],[76,58]],arm2:[[92,50],[100,42]],leg:[[66,88],[52,98],[46,94]],leg3:[[100,72],[90,90],[98,92]]}),P({h:[82,22],s:[80,36],arm:[[92,50],[100,42]],arm2:[[68,50],[76,58]],leg:[[84,86],[82,106],[92,106]],leg2:[[66,84],[50,76],[44,82]]})];
 
 
@@ -194,7 +194,10 @@ Object.assign(POSES,{
            P({arm:[[98,44],[116,46]],arm2:[[74,52],[70,66]],leg:[[67,83],[55,97],[61,101]],leg2:[[80,88],[80,106],[90,106]],chair:[118,24,5,83]})],
  calfraise:[P({arm:[[82,50],[84,64]]}),P({h:[80,16],s:[80,30],hp:[80,62],arm:[[82,44],[84,58]],leg:[[80,81],[83,99],[91,106]]})],
  buttkick:[P({h:[82,22],s:[81,36],arm:[[72,50],[70,62]],arm2:[[90,48],[98,40]],leg:[[81,88],[81,106],[91,106]],leg2:[[78,88],[64,77],[58,84]]}),
-           P({h:[82,22],s:[81,36],arm:[[90,48],[98,40]],arm2:[[72,50],[70,62]],leg:[[78,88],[64,77],[58,84]],leg2:[[81,88],[81,106],[91,106]]})]
+           P({h:[82,22],s:[81,36],arm:[[90,48],[98,40]],arm2:[[72,50],[70,62]],leg:[[78,88],[64,77],[58,84]],leg2:[[81,88],[81,106],[91,106]]})],
+ // post-run cooldown
+ calfstretch:[{h:[98,30],s:[92,42],hp:[78,68],arm:[[104,46],[116,40]],leg:[[66,86],[56,104],[66,106]],leg2:[[92,84],[96,104],[106,106]],chair:[118,14,5,93]}],
+ figure4:[{h:[28,98],s:[44,100],hp:[86,100],arm:[[62,103],[80,103]],leg2:[[102,80],[116,102],[124,104]],leg:[[100,90],[112,78],[118,74]]}]
 });
 POSES.setup=POSES.setup;
 const ROUTINES={
@@ -221,7 +224,14 @@ const ROUTINES={
   {n:'Bodyweight squats',s:30,p:'bwsquat',fl:['Stand','Sit back'],t:'About 8–10 easy squats in a comfortable range.'},
   {n:'Alternating reverse lunges',s:45,p:'lunge',fl:['Stand','Step back'],t:'Step back gently into a lunge and alternate legs. Comfortable range. Hold a wall or chair if needed.'},
   {n:'High-knee march',s:30,p:'march',fl:['Knee up','Switch'],t:'March briskly, lifting your knees a little higher. Stay relaxed and light on your feet.'},
-  {n:'Butt kicks',s:30,p:'buttkick',fl:['Heel up','Switch'],t:'Jog gently on the spot, bringing your heels toward your bottom. March instead if jogging does not feel right yet.'}]}
+  {n:'Butt kicks',s:30,p:'buttkick',fl:['Heel up','Switch'],t:'Jog gently on the spot, bringing your heels toward your bottom. March instead if jogging does not feel right yet.'}]},
+ runcool:{title:'Post-run cooldown',items:[
+  {n:'Easy walk',s:120,p:'walk',fl:['Step','Step'],t:'Walk slowly and let your breathing and heart rate settle before you stretch.'},
+  {n:'Calf stretch',s:30,side:1,halfMsg:'Switch legs now',p:'calfstretch',fl:['Back heel down'],t:'Hands on a wall, one foot back with that leg straight and the heel down. Lean gently forward until you feel the calf. Hold, then switch legs.'},
+  {n:'Hamstring stretch',s:30,side:1,halfMsg:'Switch legs now',p:'hamstretch',fl:['Heel forward, hinge'],t:'Heel forward, hinge from the hips with a flat back until you feel the back of the thigh. Hold, then switch legs.'},
+  {n:'Quadriceps stretch',s:30,side:1,halfMsg:'Switch legs now',p:'quadstretch',fl:['Heel toward bottom'],t:'Hold a wall for balance and draw one heel toward your bottom, knees close together. Hold, then switch legs.'},
+  {n:'Hip flexor stretch',s:30,side:1,p:'hipstretch',fl:['Half-kneeling lunge'],t:'Step into a gentle lunge and tuck your hips slightly until you feel the front of the hip. Hold, then switch sides.'},
+  {n:'Figure-4 glute stretch',s:30,side:1,p:'figure4',fl:['Ankle over knee'],t:'Lie on your back with knees bent. Cross one ankle over the other knee and gently draw your legs toward you. Hold, then switch sides.'}]}
 };
 const itemSecs=it=>it.s*(it.side?2:1);
 const routineSecs=k=>ROUTINES[k].items.reduce((a,it)=>a+itemSecs(it),0);
@@ -388,13 +398,13 @@ function barChart(items,unit=''){
 
 /* ================= exercise media: bundled photos, YouTube links, the user's own clips ================= */
 const PHOTOS={goblet:'Kettlebell shown. Hold one dumbbell upright at your chest instead.',rdl:'Stiff-legged dumbbell deadlift shown. Keep a soft bend in your knees.',row:'Bench shown. A sturdy chair or sofa edge works too.',floor:'Shown on a bench. You will lie on the floor, so your upper arms touch the floor.',deadbug:'',press:'Shown seated. You can sit or stand.',lunge:'Shown with dumbbells. Start with bodyweight.',curl:'Shown with two dumbbells.',plank:'Photo 1: knees down. Photo 2: the forearm plank.',revcrunch:'',armcircle:'Arms out to the sides.',shrug:'Shoulder circles.',bwsquat:'Hands behind the head is one option. Any comfortable arm position works.',shstretch:'',hipstretch:'Put a cushion under your knee.'};
-const YT={goblet:'dumbbell goblet squat form beginner',rdl:'dumbbell romanian deadlift form beginner',row:'one arm dumbbell row form beginner',floor:'dumbbell floor press form',deadbug:'dead bug exercise form',press:'dumbbell shoulder press form beginner',lunge:'bodyweight reverse lunge form',curl:'dumbbell bicep curl form',plank:'forearm plank form beginner',revcrunch:'reverse crunch form',suitcase:'suitcase march dumbbell exercise',march:'march in place warm up',armcircle:'arm circles warm up',shrug:'shoulder rolls warm up',bwsquat:'bodyweight squat form',hinge:'bodyweight hip hinge form',twist:'standing torso rotation warm up',shstretch:'cross body shoulder stretch',chstretch:'standing chest stretch',hamstretch:'standing hamstring stretch',quadstretch:'standing quad stretch',hipstretch:'kneeling hip flexor stretch',legswing:'leg swings warm up before running',calfraise:'bodyweight calf raises',buttkick:'butt kicks warm up running'};
+const YT={goblet:'dumbbell goblet squat form beginner',rdl:'dumbbell romanian deadlift form beginner',row:'one arm dumbbell row form beginner',floor:'dumbbell floor press form',deadbug:'dead bug exercise form',press:'dumbbell shoulder press form beginner',lunge:'bodyweight reverse lunge form',curl:'dumbbell bicep curl form',plank:'forearm plank form beginner',revcrunch:'reverse crunch form',suitcase:'suitcase march dumbbell exercise',march:'march in place warm up',armcircle:'arm circles warm up',shrug:'shoulder rolls warm up',bwsquat:'bodyweight squat form',hinge:'bodyweight hip hinge form',twist:'standing torso rotation warm up',shstretch:'cross body shoulder stretch',chstretch:'standing chest stretch',hamstretch:'standing hamstring stretch',quadstretch:'standing quad stretch',hipstretch:'kneeling hip flexor stretch',legswing:'leg swings warm up before running',calfraise:'bodyweight calf raises',buttkick:'butt kicks warm up running',calfstretch:'wall calf stretch',figure4:'lying figure 4 glute stretch'};
 let MY={};
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('homefit-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function myLoad(){try{const db=await idb();await new Promise(res=>{const rq=db.transaction('clips').objectStore('clips').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){MY[c.key]={url:URL.createObjectURL(c.value),type:c.value.type||''};c.continue()}else res()};rq.onerror=()=>res()})}catch(e){}}
 async function mySave(key,file){const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').put(file,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});if(MY[key])URL.revokeObjectURL(MY[key].url);MY[key]={url:URL.createObjectURL(file),type:file.type||''}}
 async function myDel(key){try{const db=await idb();await new Promise(res=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').delete(key);tx.oncomplete=res;tx.onerror=res})}catch(e){}if(MY[key])URL.revokeObjectURL(MY[key].url);delete MY[key]}
-function refreshMedia(){if($('#sheetHost').innerHTML&&ui.reopen)ui.reopen();else if(ui.rw)renderRunWarm();else if(ui.player&&S.active)renderPlayer()}
+function refreshMedia(){if($('#sheetHost').innerHTML&&ui.reopen)ui.reopen();else if(ui.rw)renderRunRoutine();else if(ui.player&&S.active)renderPlayer()}
 function mediaBlock(key,pose,fl){
  const has={mine:!!MY[key],photo:PHOTOS[key]!==undefined,draw:true};
  const mode=ui.media&&has[ui.media]?ui.media:(has.mine?'mine':has.photo?'photo':'draw');
@@ -512,7 +522,7 @@ function viewToday(){
   main=`<div class="card"><span class="pill">Today</span><h2 style="margin:8px 0 4px">${esc(planName(p))}</h2>
   <p class="mut sm" style="margin:0 0 10px">${p==='run'?esc(RUN_TEXT):p==='walk30'?'An easy 30-minute walk.':p==='long'?'A comfortable longer walk. 5,000–10,000 steps only if that feels appropriate for you.'+(S.profile.stepGoal?' Your step goal: '+S.profile.stepGoal+'.':''):p==='light'?'Rest, or a light walk if you feel like it.':'Recovery matters. Rest is part of the plan.'}</p>
   <div style="width:140px;margin:0 auto">${figure(POSES[p==='run'?'run':'walk'][0])}</div>
-  ${p==='run'&&!wt?`<button class="btn full sec" style="margin-top:10px" data-act="rwOpen">Pre-run warm-up · ~${rwMin()} min</button>`:''}
+  ${p==='run'?`<div class="grid2" style="margin-top:10px"><button class="btn sec" data-act="rwOpen" data-k="runwarm">Warm-up · ~${rwMin('runwarm')} min</button><button class="btn sec" data-act="rwOpen" data-k="runcool">Cooldown · ~${rwMin('runcool')} min</button></div>`:''}
   ${isWalk?walkTimerHtml():''}
   <div class="grid2" style="margin-top:10px"><button class="btn sec sm" data-act="sheet" data-s="today">Change today's plan</button><button class="btn sec sm" data-act="sheet" data-s="walk">Log a ${p==='run'?'run':'walk'}</button></div></div>`;
  }
@@ -554,9 +564,9 @@ function viewWorkouts(){
  <div class="grid2" style="margin-top:12px"><button class="btn" data-act="sheet" data-s="plan" data-p="${p}">Start</button><button class="btn sec" data-act="sheet" data-s="editplan" data-p="${p}">Edit plan &amp; loads</button></div></div>`};
  return `<h1>Workouts</h1><div class="tip" style="margin:8px 0">${esc(phaseText())}</div><p class="mut" style="margin:8px 0 0">Tap any move to see how it looks and the cues.</p>
  ${planCard('A')}${planCard('B')}
- <div class="card"><div class="row sp"><h3>${ROUTINES.runwarm.title}</h3><span class="mut sm">~${rwMin()} min</span></div>
- <p class="mut sm" style="margin:2px 0 0">Gentle moving warm-up to do before a run. Save the held stretches for after.</p>${rtList('runwarm')}
- <button class="btn full" style="margin-top:12px" data-act="rwOpen">Start warm-up</button></div>
+ ${[['runwarm','Gentle moving warm-up to do before a run. Save the held stretches for after.','Start warm-up'],['runcool','An easy walk, then gentle stretches for the muscles running works most.','Start cooldown']].map(([k,d,b])=>`<div class="card"><div class="row sp"><h3>${ROUTINES[k].title}</h3><span class="mut sm">~${rwMin(k)} min</span></div>
+ <p class="mut sm" style="margin:2px 0 0">${d}</p>${rtList(k)}
+ <button class="btn full" style="margin-top:12px" data-act="rwOpen" data-k="${k}">${b}</button></div>`).join('')}
  <div class="card"><h3>Starting loads (editable)</h3><table><tr><th>Exercise</th><th>Start with</th></tr>${Object.keys(EX).filter(k=>EX[k].start).map(k=>`<tr><td>${esc(EX[k].name.replace('Dumbbell ',''))}</td><td>${startText(k)}</td></tr>`).join('')}<tr><td>Reverse lunge</td><td>bodyweight</td></tr><tr><td>Dead bug, plank, reverse crunch</td><td>bodyweight</td></tr></table>
  <p class="mut sm">Each exercise has its own load, and you can change it per set while you work out. Pick a weight you can control with good form. If a heavier weight is too hard, go back to the previous one.</p></div>
  <h2>History</h2>${hist.length?`<div class="card list">${hist.map(s=>`<div><div class="grow"><b>${esc(PLAN_TITLE[s.plan].split(':')[0])}${s.light?' (light)':''}${s.status!=='completed'?' ('+s.status+')':''}</b><div class="mut sm">${fmtD(s.completedAt||s.startedAt)} · ${Math.round(s.durationSec/60)} min · ${s.sets.filter(z=>z.done).length} sets${s.partial?' · partial':''}</div>${s.note?`<div class="sm">${esc(s.note)}</div>`:''}</div><button class="btn sm ghost" data-act="delSession" data-id="${s.id}">Delete</button></div>`).join('')}</div>`:`<div class="card mut c">Your finished workouts will show up here.</div>`}
@@ -648,38 +658,46 @@ function render(){
  const v={today:viewToday,workouts:viewWorkouts,progress:viewProgress,nutrition:viewNutrition,settings:viewSettings}[ui.tab]();
  const y=window.scrollY;$('#app').innerHTML=v;window.scrollTo(0,y);
  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-t="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('');
- if(ui.rw)renderRunWarm();else if(ui.player&&S.active)renderPlayer();else{$('#player').hidden=true;ui.player=false}
+ if(ui.rw)renderRunRoutine();else if(ui.player&&S.active)renderPlayer();else{$('#player').hidden=true;ui.player=false}
 }
 
-/* ================= pre-run warm-up (guided; nothing is saved to history) ================= */
-const rwMin=()=>Math.round(routineSecs('runwarm')/60);
-function rwOpen(){ui.rw={i:0,done:ROUTINES.runwarm.items.map(()=>false),t:null,fin:false};unlockAudio();wakeOn();render();$('#player').scrollTop=0}
+/* ================= pre-run warm-up / post-run cooldown (guided; nothing is saved to history) ================= */
+const rwMin=k=>Math.round(routineSecs(k)/60);
+function rwOpen(k){
+ const wt=S.walkTimer;
+ // starting the cooldown means the run is over: pause a running timer so the logged run time stays accurate
+ if(k==='runcool'&&wt&&wt.runStart){wt.acc+=Date.now()-wt.runStart;wt.runStart=null;save();toast((wt.kind==='run'?'Run':'Walk')+' timer paused.')}
+ ui.rw={key:k,i:0,done:ROUTINES[k].items.map(()=>false),t:null,fin:false};unlockAudio();wakeOn();render();$('#player').scrollTop=0}
 function rwClose(){ui.rw=null;if(!ui.player)wakeOff();render()}
-function rwStartItem(i){const w=ui.rw,it=ROUTINES.runwarm.items[i],ms=itemSecs(it)*1000;w.i=i;
+function rwStartItem(i){const w=ui.rw,it=ROUTINES[w.key].items[i],ms=itemSecs(it)*1000;w.i=i;
  w.t={dur:ms,rem:ms,endsAt:Date.now()+ms,side:!!(it.side||it.half),mid:false,msg:it.halfMsg||'Switch sides now'};unlockAudio();render()}
 function rwTick(){const w=ui.rw,t=w&&w.t;if(!t)return;const r=tRem(t);
  const d=$('#rw-tm');if(d)d.textContent=fmtT(r);const b=$('#rw-tb');if(b)b.style.width=(100-r/t.dur*100)+'%';
  if(t.side&&!t.mid&&t.endsAt&&r<=t.dur/2){t.mid=true;beep(2,660);const m=$('#rw-msg');if(m)m.textContent=t.msg}
  if(t.endsAt&&r<=0){w.t=null;w.done[w.i]=true;beep(3,988);
-  if(w.i<ROUTINES.runwarm.items.length-1)rwStartItem(w.i+1);else{w.fin=true;render();$('#player').scrollTop=0}}}
-function renderRunWarm(){
- const P=$('#player'),w=ui.rw,R=ROUTINES.runwarm,n=R.items.length,it=R.items[w.i],t=w.t,nd=w.done.filter(Boolean).length;P.hidden=false;
+  if(w.i<ROUTINES[w.key].items.length-1)rwStartItem(w.i+1);else{w.fin=true;render();$('#player').scrollTop=0}}}
+function renderRunRoutine(){
+ const P=$('#player'),w=ui.rw,R=ROUTINES[w.key],n=R.items.length,it=R.items[w.i],t=w.t,nd=w.done.filter(Boolean).length,warm=w.key==='runwarm',wt=S.walkTimer;P.hidden=false;
  let body;
- if(w.fin)body=`<div class="c" style="margin:24px 0 12px"><div style="width:150px;margin:0 auto">${figure(POSES.run[0])}</div><h2 style="margin:10px 0 4px">Warm-up done</h2>
+ if(w.fin&&warm)body=`<div class="c" style="margin:24px 0 12px"><div style="width:150px;margin:0 auto">${figure(POSES.run[0])}</div><h2 style="margin:10px 0 4px">Warm-up done</h2>
   <p class="mut sm" style="margin:0">Set off at an easy, conversational pace and build gradually.</p></div>
-  ${S.walkTimer?`<p class="mut sm c">Your ${S.walkTimer.kind==='run'?'run':'walk'} timer is already running.</p><button class="btn full" data-act="rwClose">Back to today</button>`
+  ${wt?`<p class="mut sm c">Your ${wt.kind==='run'?'run':'walk'} timer is already running.</p><button class="btn full" data-act="rwClose">Back to today</button>`
    :`<button class="btn full" data-act="rwRun">Start run timer</button><button class="btn full ghost" style="margin-top:8px" data-act="rwClose">Close</button>`}`;
- else body=`<h2 style="margin:12px 0 2px">${R.title} · ~${rwMin()} min</h2>
-  <p class="mut sm" style="margin:0 0 10px">Easy and gentle. Raise your heart rate gradually and keep moving; no held stretches yet.</p>
+ else if(w.fin)body=`<div class="c" style="margin:24px 0 12px"><div style="width:150px;margin:0 auto">${figure(POSES.walk[0])}</div><h2 style="margin:10px 0 4px">Cooldown done</h2>
+  <p class="mut sm" style="margin:0">Nice work. Have some water. Muscle tiredness is normal; sharp or lasting pain is a reason to rest.</p></div>
+  ${wt?`<p class="mut sm c">Your ${wt.kind==='run'?'run':'walk'} timer is ${wt.runStart?'still running':'paused'} at ${fmtT(wt.acc+(wt.runStart?Date.now()-wt.runStart:0))}.</p>`:''}
+  <button class="btn full" data-act="rwLog">${wt?'Stop timer &amp; log':'Log your run'}</button><button class="btn full ghost" style="margin-top:8px" data-act="rwClose">Close</button>`;
+ else body=`<h2 style="margin:12px 0 2px">${R.title} · ~${rwMin(w.key)} min</h2>
+  <p class="mut sm" style="margin:0 0 10px">${warm?'Easy and gentle. Raise your heart rate gradually and keep moving; no held stretches yet.':'Slow and gentle. Ease into each stretch, no bouncing, and breathe normally. Back off if anything pinches.'}</p>
   <div class="card"><div class="row sp"><b>${esc(it.n)}</b><span class="pill">${itemSecs(it)} s${it.side?' · both sides':''}</span></div>
   <p class="sm" style="margin:6px 0 10px">${esc(it.t)}</p>${mediaBlock(it.p,it.p,it.fl)}</div>
   ${t?`<div class="timer"><div class="sm mut">${esc(it.n)}</div><div class="big" id="rw-tm">${fmtT(tRem(t))}</div><div class="bar" style="margin:8px 0"><i id="rw-tb" style="width:${100-tRem(t)/t.dur*100}%"></i></div>
    <div id="rw-msg" class="sm" style="min-height:20px">${t.mid?esc(t.msg):''}</div>
    <div class="grid3" style="margin-top:6px">${t.endsAt?`<button class="btn sec" data-act="rwPause">Pause</button>`:`<button class="btn" data-act="rwResume">Resume</button>`}<button class="btn sec" data-act="rwAdd">+10 s</button><button class="btn ghost" data-act="rwCancel">Cancel</button></div></div>`
-  :`<div class="grid2"><button class="btn" data-act="rwStart">${nd?'Start':'Start warm-up'}</button><button class="btn sec" data-act="rwMark">Mark done</button></div>`}
+  :`<div class="grid2"><button class="btn" data-act="rwStart">${nd?'Start':warm?'Start warm-up':'Start cooldown'}</button><button class="btn sec" data-act="rwMark">Mark done</button></div>`}
   <div class="grid2" style="margin-top:8px"><button class="btn ghost" data-act="rwGo" data-i="${w.i-1}" ${w.i===0?'disabled':''}>‹ Previous</button><button class="btn ghost" data-act="rwGo" data-i="${w.i+1}" ${w.i===n-1?'disabled':''}>Next ›</button></div>
   <div class="card list" style="margin-top:12px">${R.items.map((x,j)=>`<div data-act="rwGo" data-i="${j}" style="cursor:pointer"><span class="setn" style="${w.done[j]?'background:var(--acc);color:#fff':''}">${w.done[j]?'✓':j+1}</span><div class="grow" style="${j===w.i?'font-weight:700':''}">${esc(x.n)}</div><span class="mut sm">${itemSecs(x)} s</span></div>`).join('')}</div>
-  <button class="btn full ghost" style="margin-top:6px" data-act="rwFinish">Skip to the run</button>`;
+  <button class="btn full ghost" style="margin-top:6px" data-act="rwFinish">${warm?'Skip to the run':'Finish cooldown'}</button>`;
  P.innerHTML=`<div class="in">
  <div class="row sp"><button class="btn sm ghost" data-act="rwClose">Close</button><div class="c"><div class="sm mut">${R.title}</div><b>${w.fin?'Done':(w.i+1)+' of '+n}</b></div><span style="width:64px"></span></div>
  <div class="bar" style="margin:12px 0 4px"><i style="width:${nd/n*100}%"></i></div><div class="mut sm">${nd} of ${n} moves done</div>
@@ -881,10 +899,11 @@ const A_={
  walkResume(){S.walkTimer.runStart=Date.now();save();render()},
  walkStop(){const t=S.walkTimer,ms=t.acc+(t.runStart?Date.now()-t.runStart:0);S.walkTimer=null;save();render();walkSheet(null,t.kind);$('#wm').value=Math.max(1,Math.round(ms/60000))},
  walkDiscard(){S.walkTimer=null;save();render()},
- rwOpen(){rwOpen()},rwClose(){rwClose()},
+ rwOpen(d){rwOpen(d.k||'runwarm')},rwClose(){rwClose()},
+ rwLog(){ui.rw=null;ui.tab='today';if(!ui.player)wakeOff();if(S.walkTimer)A_.walkStop();else{render();walkSheet(null,'run')}},
  rwStart(){rwStartItem(ui.rw.i)},
- rwMark(){const w=ui.rw;w.t=null;w.done[w.i]=true;if(w.i<ROUTINES.runwarm.items.length-1)w.i++;else w.fin=true;render();$('#player').scrollTop=0},
- rwGo(d){const w=ui.rw,i=+d.i;if(i<0||i>=ROUTINES.runwarm.items.length)return;w.t=null;w.i=i;render()},
+ rwMark(){const w=ui.rw;w.t=null;w.done[w.i]=true;if(w.i<ROUTINES[w.key].items.length-1)w.i++;else w.fin=true;render();$('#player').scrollTop=0},
+ rwGo(d){const w=ui.rw,i=+d.i;if(i<0||i>=ROUTINES[w.key].items.length)return;w.t=null;w.i=i;render()},
  rwPause(){const t=ui.rw.t;if(t&&t.endsAt){t.rem=tRem(t);t.endsAt=null}render()},
  rwResume(){const t=ui.rw.t;if(t&&!t.endsAt)t.endsAt=Date.now()+t.rem;unlockAudio();render()},
  rwAdd(){const t=ui.rw.t;if(!t)return;t.dur+=10000;if(t.endsAt)t.endsAt+=10000;else t.rem+=10000;rwTick()},

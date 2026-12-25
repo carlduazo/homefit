@@ -162,14 +162,32 @@ const EX={
  revcrunch:{name:'Reverse Crunch',focus:'Controlled abdominal movement',pose:'revcrunch',fl:['Knees bent','Curl hips up'],load:false,side:'',
   cues:['Lie on your back, knees bent, arms by your sides.','Use your abs to curl your hips a few cm off the floor. Do not swing.','Lower slowly.']},
  suitcase:{name:'Dumbbell Suitcase March',focus:'Core stability, anti-side-bending',pose:'suitcase',fl:['Stand tall','Lift one knee'],start:[10,'one hand'],load:true,hold:true,side:'per side',
-  cues:['Hold one dumbbell at your side and stand tall. Do not lean away from it.','Lift one knee to hip height, lower, alternate for the full time. Then switch hands.','Use a wall for balance if needed.']}
+  cues:['Hold one dumbbell at your side and stand tall. Do not lean away from it.','Lift one knee to hip height, lower, alternate for the full time. Then switch hands.','Use a wall for balance if needed.']},
+ // Workout C (no equipment)
+ bwsquat:{name:'Squat to Chair or Bodyweight Squat',focus:'Legs and core bracing',pose:'chairsquat',fl:['Stand tall','Sit back toward the chair'],load:false,side:'',
+  cues:['Stand with your feet about shoulder-width apart.','Bend your hips and knees and lower under control.','A chair behind you can guide your depth. Touch it lightly; do not drop onto it.','Keep your feet planted and your knees tracking in the direction of your toes, then stand smoothly.']},
+ bwlunge:{name:'Step-back Reverse Lunge',focus:'Legs, hips, balance',pose:'lunge',fl:['Stand tall','Step back and lower'],load:false,side:'per leg',
+  cues:['Stand tall and step one foot backward.','Bend both knees only as far as is comfortable.','Push through the front foot to return to standing, then alternate legs.','Hold a sturdy support for balance if needed.','If lunges bother your knees or your legs are stiff, do gentle step-backs without lowering deeply, or skip them.']},
+ sideplank:{name:'Side Plank',focus:'Obliques and lateral core',pose:'sideplank',fl:['Hips up, body in one line'],load:false,hold:true,side:'per side',
+  cues:['Lie on one side with your elbow under your shoulder.','Lift your hips so your body forms a straight line.','Hold while breathing normally. Bend your knees for an easier version.','The timer tells you when to switch sides.']},
+ bicycle:{name:'Slow Bicycle Crunch',focus:'Core control and endurance',pose:'bicycle',fl:['Shoulder toward opposite knee','Switch sides'],load:false,side:'per side',
+  cues:['Lie on your back, knees bent, hands lightly supporting your head.','Bring one shoulder toward the opposite knee while extending the other leg.','Alternate slowly and deliberately. Do not pull on your neck.','If your lower back or neck feels uncomfortable, shorten the range or skip it.']}
 };
 const GENERAL_CUES=['Breathe continuously; never hold your breath while pushing.','Controlled reps in a comfortable range of motion. Do not rush.','Muscle effort or a mild burn is normal. Sharp or joint pain means stop and skip that exercise.'];
 const DEF_PLANS={
  A:[{ex:'goblet',sets:2,reps:12,repsMax:15},{ex:'rdl',sets:2,reps:12,repsMax:15},{ex:'row',sets:2,reps:12},{ex:'floor',sets:2,reps:12},{ex:'deadbug',sets:2,reps:10}],
- B:[{ex:'press',sets:2,reps:10,repsMax:12},{ex:'lunge',sets:2,reps:10},{ex:'curl',sets:2,reps:12,repsMax:15},{ex:'plank',sets:2,secs:20,secsMax:30},{ex:'revcrunch',sets:2,reps:12},{ex:'suitcase',sets:2,secs:30}]
+ B:[{ex:'press',sets:2,reps:10,repsMax:12},{ex:'lunge',sets:2,reps:10},{ex:'curl',sets:2,reps:12,repsMax:15},{ex:'plank',sets:2,secs:20,secsMax:30},{ex:'revcrunch',sets:2,reps:12},{ex:'suitcase',sets:2,secs:30}],
+ // no equipment, for travel. Done in rounds: sets = number of rounds
+ C:[{ex:'bwsquat',sets:2,reps:8,repsMax:12},{ex:'bwlunge',sets:2,reps:8,repsMax:10},{ex:'plank',sets:2,secs:20,secsMax:30},{ex:'deadbug',sets:2,reps:6,repsMax:8},{ex:'revcrunch',sets:2,reps:8,repsMax:12},{ex:'sideplank',sets:2,secs:15,secsMax:30},{ex:'bicycle',sets:2,reps:8,repsMax:12}]
 };
-const PLAN_TITLE={A:'Workout A: Full body',B:'Workout B: Full body'};
+const PLAN_TITLE={A:'Workout A: Full body',B:'Workout B: Full body',C:'Workout C: No-equipment core + full body'};
+const PLAN_KEYS=['A','B','C'],isPlan=p=>PLAN_KEYS.includes(p);
+// circuit plans run as rounds (every exercise once, then the next round), with short rests between exercises
+const CIRCUIT={C:true},C_REST=45,C_ROUND_REST=90;
+const PLAN_RT={C:{w:'cwarm',c:'ccool'}},rtKeys=p=>PLAN_RT[p]||{w:'warmup',c:'cooldown'};
+const planRounds=p=>Math.max(1,...S.plans[p].map(e=>e.sets));
+const C_TIPS={progress:['First 1–2 sessions: 2 rounds, the lower end of each range, shorter holds.','When 2 rounds feel controlled, add reps within the ranges. Planks and side planks: add 5 seconds at a time.','Move to 3 rounds only when form and recovery stay good. Change one thing at a time: rounds, reps or hold time.','Dead bugs and reverse crunches: slow and controlled beats fast.'],
+ safety:['Mild muscle effort is expected; sharp pain is not. Stop or modify anything that causes pain, dizziness or unusual breathlessness.','If your legs are sore or stiff enough to affect stairs or walking, skip the lunges until you recover.','Leave a day between Workout C sessions if your abs are still sore. Walk on the other days.','Core work strengthens your abdominal muscles. It does not burn belly fat on its own.']};
 const SCHED_LABEL={S:'Strength (A/B)',walk30:'30-min walk',light:'Rest or light walk',run:'Running',long:'Longer walk',rest:'Rest'};
 const RUN_TEXT='Easy, conversational pace. New to running? Try run/walk intervals, for example 1 minute of easy running then 2 minutes walking, repeated for 15–25 minutes. Start with the guided pre-run warm-up (about 6 minutes) and finish with the post-run cooldown: an easy walk, then gentle stretches. Build time slowly. Skip it if you feel unwell, and stop for chest pain, dizziness or unusual breathlessness.';
 POSES.run=[P({h:[82,22],s:[80,36],arm:[[68,50],[76,58]],arm2:[[92,50],[100,42]],leg:[[66,88],[52,98],[46,94]],leg3:[[100,72],[90,90],[98,92]]}),P({h:[82,22],s:[80,36],arm:[[92,50],[100,42]],arm2:[[68,50],[76,58]],leg:[[84,86],[82,106],[92,106]],leg2:[[66,84],[50,76],[44,82]]})];
@@ -197,7 +215,14 @@ Object.assign(POSES,{
            P({h:[82,22],s:[81,36],arm:[[90,48],[98,40]],arm2:[[72,50],[70,62]],leg:[[78,88],[64,77],[58,84]],leg2:[[81,88],[81,106],[91,106]]})],
  // post-run cooldown
  calfstretch:[{h:[98,30],s:[92,42],hp:[78,68],arm:[[104,46],[116,40]],leg:[[66,86],[56,104],[66,106]],leg2:[[92,84],[96,104],[106,106]],chair:[118,14,5,93]}],
- figure4:[{h:[28,98],s:[44,100],hp:[86,100],arm:[[62,103],[80,103]],leg2:[[102,80],[116,102],[124,104]],leg:[[100,90],[112,78],[118,74]]}]
+ figure4:[{h:[28,98],s:[44,100],hp:[86,100],arm:[[62,103],[80,103]],leg2:[[102,80],[116,102],[124,104]],leg:[[100,90],[112,78],[118,74]]}],
+ // Workout C (no equipment)
+ chairsquat:[P({arm:[[96,40],[112,40]],chair:[34,86,24,21]}),{h:[79,39],s:[76,52],hp:[58,82],arm:[[92,54],[108,54]],leg:[[92,84],[84,106],[94,106]],chair:[34,86,24,21]}],
+ sideplank:[{h:[24,73],s:[38,78],hp:[84,92],arm:[[38,103],[54,103]],arm2:[[42,62],[44,46]],leg:[[108,98],[132,104],[140,105]]}],
+ bicycle:[{h:[38,80],s:[50,90],hp:[86,100],arm:[[64,80],[46,78]],leg:[[76,70],[98,66]],leg2:[[112,90],[136,84]]},
+          {h:[38,80],s:[50,90],hp:[86,100],arm:[[64,80],[46,78]],leg:[[112,90],[136,84]],leg2:[[76,70],[98,66]]}],
+ childpose:[{h:[112,100],s:[100,96],hp:[66,84],arm:[[118,104],[138,104]],leg:[[94,104],[68,106],[58,106]]}],
+ breathe:[{h:[28,98],s:[44,100],hp:[86,100],arm:[[58,92],[70,94]],leg:[[102,80],[116,102],[124,104]]}]
 });
 POSES.setup=POSES.setup;
 const ROUTINES={
@@ -231,15 +256,29 @@ const ROUTINES={
   {n:'Hamstring stretch',s:30,side:1,halfMsg:'Switch legs now',p:'hamstretch',fl:['Heel forward, hinge'],t:'Heel forward, hinge from the hips with a flat back until you feel the back of the thigh. Hold, then switch legs.'},
   {n:'Quadriceps stretch',s:30,side:1,halfMsg:'Switch legs now',p:'quadstretch',fl:['Heel toward bottom'],t:'Hold a wall for balance and draw one heel toward your bottom, knees close together. Hold, then switch legs.'},
   {n:'Hip flexor stretch',s:30,side:1,p:'hipstretch',fl:['Half-kneeling lunge'],t:'Step into a gentle lunge and tuck your hips slightly until you feel the front of the hip. Hold, then switch sides.'},
-  {n:'Figure-4 glute stretch',s:30,side:1,p:'figure4',fl:['Ankle over knee'],t:'Lie on your back with knees bent. Cross one ankle over the other knee and gently draw your legs toward you. Hold, then switch sides.'}]}
+  {n:'Figure-4 glute stretch',s:30,side:1,p:'figure4',fl:['Ankle over knee'],t:'Lie on your back with knees bent. Cross one ankle over the other knee and gently draw your legs toward you. Hold, then switch sides.'}]},
+ // Workout C: no dumbbells or mat needed
+ cwarm:{title:'Warm-up',items:[
+  {n:'March in place',s:60,p:'march',fl:['Knee up','Switch'],t:'Start gently and gradually increase the pace.'},
+  {n:'Arm circles and shoulder rolls',s:60,half:1,halfMsg:'Now roll your shoulders',p:'armcircle',fl:['Forward','Overhead'],t:'30 seconds of arm circles, then 30 seconds of shoulder rolls. Move comfortably; do not force the range.'},
+  {n:'Hip hinges',s:60,p:'hinge',fl:['Stand','Hinge'],t:'Push your hips back with a neutral spine.'},
+  {n:'Bodyweight squats',s:60,p:'bwsquat',fl:['Stand','Sit back'],t:'Comfortable range, controlled pace.'},
+  {n:'Alternating step-backs',s:60,p:'lunge',fl:['Stand','Step back'],t:'Step one foot back at a time and keep it easy. No deep lunge needed.'}]},
+ ccool:{title:'Cooldown',items:[
+  {n:'Slow walking',s:90,p:'walk',fl:['Step','Step'],t:'Walk slowly around the room for 1–2 minutes and let your breathing settle.'},
+  {n:"Child's pose or back stretch",s:20,p:'childpose',fl:['Sit back, arms forward'],t:'Kneel, sit your hips back toward your heels and rest your arms forward, if comfortable. Or do a gentle standing back stretch. Hold 15–20 seconds.'},
+  {n:'Hip flexor stretch',s:20,side:1,p:'hipstretch',fl:['Half-kneeling lunge'],t:'Step into a gentle lunge and tuck your hips slightly. Hold 15–20 seconds each side. A standing lunge works if kneeling is uncomfortable.'},
+  {n:'Quadriceps stretch',s:20,side:1,p:'quadstretch',fl:['Heel toward bottom'],t:'Hold a wall for balance and draw one heel toward your bottom. Hold 15–20 seconds each leg.'},
+  {n:'Slow breathing',s:45,p:'breathe',fl:['Slow belly breaths'],t:'Lie on your back or sit comfortably. Breathe slowly and let your abdominal muscles relax.'}]}
 };
 const itemSecs=it=>it.s*(it.side?2:1);
 const routineSecs=k=>ROUTINES[k].items.reduce((a,it)=>a+itemSecs(it),0);
 const rngS=st=>st.secsMax?st.secs+'–'+st.secsMax:''+st.secs;
 const rngR=st=>st.repsMax?st.reps+'–'+st.repsMax:''+st.reps;
-function estParts(p){
- const w=S.profile.warmup!==false?routineSecs('warmup')/60:0,c=S.profile.cooldown!==false?routineSecs('cooldown')/60:0;
- const m=Math.round(S.plans[p].reduce((a,e)=>a+e.sets*((e.secs?e.secs*(EX[e.ex].side?2:1):40)+S.profile.restSec),0)/60);
+function estParts(p){const rk=rtKeys(p);
+ const w=S.profile.warmup!==false?routineSecs(rk.w)/60:0,c=S.profile.cooldown!==false?routineSecs(rk.c)/60:0;
+ const rest=CIRCUIT[p]?(S.profile.restSec>0?C_REST:0):S.profile.restSec;
+ const m=Math.round(S.plans[p].reduce((a,e)=>a+e.sets*((e.secs?e.secs*(EX[e.ex].side?2:1):40)+rest),0)/60);
  return{w,main:m,c,total:Math.round(w+m+c)}}
 const estMin=p=>estParts(p).total;
 const rangeMin=c=>c%1?Math.floor(c)+'–'+Math.ceil(c):''+c;
@@ -264,7 +303,7 @@ let S, ui={tab:'today',range:{weight:30,waist:90},strengthEx:'goblet',player:fal
 function defaults(){return{v:1,onboarded:false,
  profile:{name:'',heightCm:167.6,weightUnit:'kg',waistUnit:'cm',protein:110,restSec:75,trackCalories:false,calTarget:'',dbUnit:'lb',warmup:true,cooldown:true,walkGoal:'',stepGoal:''},
  plans:JSON.parse(JSON.stringify(DEF_PLANS)),
- sched:{week:['S','walk30','S','light','S','run','rest'],anchor:dkey(monday(new Date())),override:{},skip:{},runMig:true},
+ sched:{week:['S','walk30','S','light','S','run','rest'],anchor:dkey(monday(new Date())),override:{},skip:{},runMig:true,travel:false},
  sessions:[],meas:seedMeas(),walks:[],food:[],water:[],active:null,walkTimer:null,seeded:true,planVer:2,startLoads:{}}}
 function load(){
  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -278,6 +317,8 @@ function load(){
  for(const k in d.sched)if(S.sched[k]===undefined)S.sched[k]=d.sched[k];
  if(needSeed){S.meas=S.meas||[];for(const m of seedMeas())if(!S.meas.some(x=>x.type==='weight'&&x.at===m.at&&x.value===m.value))S.meas.push(m);S.seeded=true;save()}
  if(oldPlans){S.plans=JSON.parse(JSON.stringify(DEF_PLANS));S.planVer=2;save()}
+ // Workout C arrived later: add it without touching saved A/B plans or history
+ for(const p of PLAN_KEYS)if(!Array.isArray(S.plans[p]))S.plans[p]=JSON.parse(JSON.stringify(DEF_PLANS[p]));
  if(needRun){if(S.sched.week&&S.sched.week[5]==='long')S.sched.week[5]='run';S.sched.runMig=true;save()}
  if(S.active&&Array.isArray(S.active.steps)){S.active.steps=S.active.steps.map(x=>x.type==='warmup'?{type:'routine',key:'warmup'}:x);S.active.rt=S.active.rt||{}}
  if(S.active)freezeActive(S.active.seen||Date.now());
@@ -353,13 +394,14 @@ function planFor(date){
  if(S.sched.override[k])return S.sched.override[k];
  const wd=(new Date(date).getDay()+6)%7, t=S.sched.week[wd];
  if(t!=='S')return t;
+ if(S.sched.travel)return 'C';
  const perWeek=S.sched.week.filter(x=>x==='S').length||1;
  const pos=S.sched.week.slice(0,wd).filter(x=>x==='S').length;
  const weeks=Math.round((monday(date)-parseKey(S.sched.anchor))/(7*DAY));
  const idx=weeks*perWeek+pos;
  return ((idx%2)+2)%2===0?'A':'B';
 }
-const planName=p=>p==='A'||p==='B'?PLAN_TITLE[p]:SCHED_LABEL[p]||p;
+const planName=p=>isPlan(p)?PLAN_TITLE[p]:SCHED_LABEL[p]||p;
 function dayDone(d){const k=dkey(d);return doneSessions().some(s=>dkey(s.completedAt)===k)||S.walks.some(w=>dkey(w.at)===k)}
 
 /* ================= audio / feedback ================= */
@@ -398,7 +440,7 @@ function barChart(items,unit=''){
 
 /* ================= exercise media: bundled photos, YouTube links, the user's own clips ================= */
 const PHOTOS={goblet:'Kettlebell shown. Hold one dumbbell upright at your chest instead.',rdl:'Stiff-legged dumbbell deadlift shown. Keep a soft bend in your knees.',row:'Bench shown. A sturdy chair or sofa edge works too.',floor:'Shown on a bench. You will lie on the floor, so your upper arms touch the floor.',deadbug:'',press:'Shown seated. You can sit or stand.',lunge:'Shown with dumbbells. Start with bodyweight.',curl:'Shown with two dumbbells.',plank:'Photo 1: knees down. Photo 2: the forearm plank.',revcrunch:'',armcircle:'Arms out to the sides.',shrug:'Shoulder circles.',bwsquat:'Hands behind the head is one option. Any comfortable arm position works.',shstretch:'',hipstretch:'Put a cushion under your knee.'};
-const YT={goblet:'dumbbell goblet squat form beginner',rdl:'dumbbell romanian deadlift form beginner',row:'one arm dumbbell row form beginner',floor:'dumbbell floor press form',deadbug:'dead bug exercise form',press:'dumbbell shoulder press form beginner',lunge:'bodyweight reverse lunge form',curl:'dumbbell bicep curl form',plank:'forearm plank form beginner',revcrunch:'reverse crunch form',suitcase:'suitcase march dumbbell exercise',march:'march in place warm up',armcircle:'arm circles warm up',shrug:'shoulder rolls warm up',bwsquat:'bodyweight squat form',hinge:'bodyweight hip hinge form',twist:'standing torso rotation warm up',shstretch:'cross body shoulder stretch',chstretch:'standing chest stretch',hamstretch:'standing hamstring stretch',quadstretch:'standing quad stretch',hipstretch:'kneeling hip flexor stretch',legswing:'leg swings warm up before running',calfraise:'bodyweight calf raises',buttkick:'butt kicks warm up running',calfstretch:'wall calf stretch',figure4:'lying figure 4 glute stretch'};
+const YT={goblet:'dumbbell goblet squat form beginner',rdl:'dumbbell romanian deadlift form beginner',row:'one arm dumbbell row form beginner',floor:'dumbbell floor press form',deadbug:'dead bug exercise form',press:'dumbbell shoulder press form beginner',lunge:'bodyweight reverse lunge form',curl:'dumbbell bicep curl form',plank:'forearm plank form beginner',revcrunch:'reverse crunch form',suitcase:'suitcase march dumbbell exercise',march:'march in place warm up',armcircle:'arm circles warm up',shrug:'shoulder rolls warm up',bwsquat:'bodyweight squat form',hinge:'bodyweight hip hinge form',twist:'standing torso rotation warm up',shstretch:'cross body shoulder stretch',chstretch:'standing chest stretch',hamstretch:'standing hamstring stretch',quadstretch:'standing quad stretch',hipstretch:'kneeling hip flexor stretch',legswing:'leg swings warm up before running',calfraise:'bodyweight calf raises',buttkick:'butt kicks warm up running',calfstretch:'wall calf stretch',figure4:'lying figure 4 glute stretch',bwlunge:'bodyweight reverse lunge form',sideplank:'forearm side plank beginner form',bicycle:'slow bicycle crunch form',childpose:'child pose stretch beginner',breathe:'diaphragmatic breathing lying down'};
 let MY={};
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('homefit-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function myLoad(){try{const db=await idb();await new Promise(res=>{const rq=db.transaction('clips').objectStore('clips').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){MY[c.key]={url:URL.createObjectURL(c.value),type:c.value.type||''};c.continue()}else res()};rq.onerror=()=>res()})}catch(e){}}
@@ -469,13 +511,15 @@ function exSheet(exId){
 function planStartSheet(p){
  sheet(`<h3>${esc(PLAN_TITLE[p])}</h3><p class="mut sm" style="margin:2px 0 12px">${durLine(p)}.</p>
  <button class="btn full" data-act="startWorkout" data-p="${p}">Start workout</button>
- <button class="btn full sec" style="margin-top:8px" data-act="startWorkout" data-p="${p}" data-light="1">Lighter session (max 2 sets)</button>
+ <button class="btn full sec" style="margin-top:8px" data-act="startWorkout" data-p="${p}" data-light="1">${lightLabel(p)}</button>
  <button class="btn full ghost" style="margin-top:8px" data-act="closeSheet">Cancel</button>`);
 }
-function planEditSheet(p){
- sheet(`<h3>Edit ${esc(PLAN_TITLE[p])}</h3><p class="mut sm">Sets, reps (or seconds) and an optional upper end of the range. The load box sets the starting load in ${dbU()}. Applies to future sessions; past workouts are untouched.</p>
- ${S.plans[p].map((e,i)=>{const x=EX[e.ex],isT=!!e.secs;return `<div style="margin:12px 0"><b>${esc(x.name)}</b><div class="row" style="margin-top:6px">
-  <label class="fld"><input id="pe-s${i}" inputmode="numeric" value="${e.sets}"><small>sets</small></label>
+const lightLabel=p=>CIRCUIT[p]?'Lighter session (1 round)':'Lighter session (max 2 sets)';
+function planEditSheet(p){const circ=CIRCUIT[p];
+ sheet(`<h3>Edit ${esc(PLAN_TITLE[p])}</h3><p class="mut sm">${circ?'Rounds, then reps (or seconds) for each exercise with an optional upper end of the range. Change one thing at a time.':`Sets, reps (or seconds) and an optional upper end of the range. The load box sets the starting load in ${dbU()}.`} Applies to future sessions; past workouts are untouched.</p>
+ ${circ?`<div class="row" style="margin-top:10px"><label class="fld"><input id="pe-rounds" inputmode="numeric" value="${planRounds(p)}"><small>rounds</small></label><span class="mut sm">Start with 2. Go to 3 when 2 feel controlled.</span></div>`:''}
+ ${S.plans[p].map((e,i)=>{const x=EX[e.ex],isT=!!e.secs;return `<div style="margin:12px 0"><b>${esc(x.name)}</b>${circ&&x.side?` <span class="mut sm">${x.side}</span>`:''}<div class="row" style="margin-top:6px">
+  ${circ?'':`<label class="fld"><input id="pe-s${i}" inputmode="numeric" value="${e.sets}"><small>sets</small></label>`}
   <label class="fld"><input id="pe-r${i}" inputmode="numeric" value="${isT?e.secs:e.reps}"><small>${isT?'sec':'reps'}</small></label>
   <label class="fld"><input id="pe-m${i}" inputmode="numeric" value="${(isT?e.secsMax:e.repsMax)||''}" placeholder="max"><small>to</small></label>
   ${x.start?`<label class="fld"><input id="pe-l${i}" inputmode="decimal" value="${startVal(e.ex)}"><small>${dbU()}</small></label>`:''}</div></div>`}).join('')}
@@ -483,7 +527,7 @@ function planEditSheet(p){
 }
 function todaySheet(){
  const k=dkey(new Date());
- sheet(`<h3>Change today's plan</h3><div class="list">${['A','B','walk30','run','light','long','rest'].map(p=>`<div><span class="grow">${esc(planName(p))}</span><button class="btn sm sec" data-act="setToday" data-p="${p}">Use</button></div>`).join('')}</div>
+ sheet(`<h3>Change today's plan</h3><div class="list">${['A','B','C','walk30','run','light','long','rest'].map(p=>`<div><span class="grow">${esc(planName(p))}</span><button class="btn sm sec" data-act="setToday" data-p="${p}">Use</button></div>`).join('')}</div>
  ${S.sched.override[k]?`<button class="btn full ghost" data-act="setToday" data-p="">Back to the usual plan</button>`:''}`);
 }
 
@@ -510,13 +554,13 @@ function viewToday(){
  const wk=monday(now).getTime(),A=S.active;
  let main='';
  if(A){main=`<div class="card"><span class="pill">In progress</span><h2 style="margin:8px 0 4px">${esc(PLAN_TITLE[A.plan])}</h2><p class="mut sm" style="margin:0 0 12px">You have an unfinished workout. Pick up where you left off.</p><div class="grid2"><button class="btn" data-act="openPlayer">Resume workout</button><button class="btn ghost" data-act="stopAsk">Stop</button></div></div>`}
- else if(p==='A'||p==='B'){
+ else if(isPlan(p)){
   const ex=S.plans[p];
   main=`<div class="card"><div class="row sp"><span class="pill">Today</span><span class="mut sm">~${estMin(p)} min</span></div><h2 style="margin:8px 0 2px">${esc(PLAN_TITLE[p])}</h2><p class="mut sm" style="margin:0 0 10px">${durLine(p)}</p>
   <div class="row" style="gap:6px;overflow:hidden">${ex.slice(0,4).map(e=>`<div class="thumb" style="flex:1">${figure(POSES[EX[e.ex].pose][0])}</div>`).join('')}</div>
   <p class="mut sm" style="margin:10px 0 12px">${ex.map(e=>EX[e.ex].name.replace('Dumbbell ','')).join(' · ')}</p>
   <button class="btn full" data-act="startWorkout" data-p="${p}">Start workout</button>
-  <div class="grid2" style="margin-top:8px"><button class="btn sec sm" data-act="startWorkout" data-p="${p}" data-light="1">Lighter session</button><button class="btn sec sm" data-act="sheet" data-s="today">Change / skip today</button></div></div>`;
+  <div class="grid2" style="margin-top:8px"><button class="btn sec sm" data-act="startWorkout" data-p="${p}" data-light="1">Lighter session${CIRCUIT[p]?' (1 round)':''}</button><button class="btn sec sm" data-act="sheet" data-s="today">Change / skip today</button></div></div>`;
  } else {
   const wt=S.walkTimer,isWalk=p==='walk30'||p==='long'||p==='light'||p==='run';
   main=`<div class="card"><span class="pill">Today</span><h2 style="margin:8px 0 4px">${esc(planName(p))}</h2>
@@ -530,16 +574,16 @@ function viewToday(){
  if(S.walkTimer&&(A||!['walk30','long','light','run'].includes(p)))main+=`<div class="card"><span class="pill">${S.walkTimer.kind==='run'?'Run':'Walk'} timer</span>${walkTimerHtml()}</div>`;
  // missed strength day, offered gently
  let missed='';
- if(!A&&!(p==='A'||p==='B')){
+ if(!A&&!isPlan(p)){
   for(let i=0;i<7;i++){const d=new Date(monday(now).getTime()+i*DAY);if(d>=new Date(dkey(now)+'T00:00'))break;
-   const pp=planFor(d);if((pp==='A'||pp==='B')&&!dayDone(d)&&!S.sched.skip[dkey(d)]&&!sessionsInWeek(wk).some(s=>s.plan===pp)){missed=`<div class="tip">No worries about ${WD[i]}'s ${PLAN_TITLE[pp].split(':')[0]}. Want to do it today instead? <button class="btn sm" style="margin-left:6px" data-act="sheet" data-s="plan" data-p="${pp}">Do it today</button></div>`;break}}
+   const pp=planFor(d);if(isPlan(pp)&&!dayDone(d)&&!S.sched.skip[dkey(d)]&&!sessionsInWeek(wk).some(s=>s.plan===pp)){missed=`<div class="tip">No worries about ${WD[i]}'s ${PLAN_TITLE[pp].split(':')[0]}. Want to do it today instead? <button class="btn sm" style="margin-left:6px" data-act="sheet" data-s="plan" data-p="${pp}">Do it today</button></div>`;break}}
  }
- const strip=[0,1,2,3,4,5,6].map(i=>{const d=new Date(monday(now).getTime()+i*DAY),pp=planFor(d),lt=pp==='A'||pp==='B'?pp:pp==='rest'?'–':pp==='run'?'R':'W';
+ const strip=[0,1,2,3,4,5,6].map(i=>{const d=new Date(monday(now).getTime()+i*DAY),pp=planFor(d),lt=isPlan(pp)?pp:pp==='rest'?'–':pp==='run'?'R':'W';
   return `<div class="day ${dayDone(d)?'done':''} ${dkey(d)===dkey(now)?'today':''}">${WD[i]}<i>${dayDone(d)?'✓':lt}</i></div>`}).join('');
  const lw=latest('weight'),lc=latest('waist'),wm=walkMinWeek(wk),ns=sessionsInWeek(wk).length;
  const recent=[...doneSessions().map(s=>({t:s.completedAt,id:s.id,del:'delSession',x:`${PLAN_TITLE[s.plan].split(':')[0]}${s.light?' (light)':''}`,y:`${Math.round(s.durationSec/60)} min · ${s.sets.filter(z=>z.done).length} sets`})),...S.walks.map(w=>({t:w.at,id:w.id,del:'delWalkAsk',x:w.kind==='run'?'Run':'Walk',y:`${w.min} min${w.steps?' · '+w.steps+' steps':''}`}))].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,4);
  return `<h1>${greet}${S.profile.name?', '+esc(S.profile.name):''}</h1><div class="mut">${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div>
- ${main}${missed}<div class="tip" style="margin-top:10px">${esc(phaseText())}</div>
+ ${main}${missed}${S.sched.travel?`<div class="tip" style="margin-top:10px">Travel mode is on: your strength days use Workout C (no equipment). <button class="btn sm" style="margin-left:6px" data-act="travel">Turn off</button></div>`:''}<div class="tip" style="margin-top:10px">${esc(phaseText())}</div>
  <div class="card"><div class="row sp"><h3>This week</h3><span class="mut sm">${ns} strength session${ns===1?'':'s'}</span></div><div class="strip" style="margin-top:8px">${strip}</div></div>
  <div class="grid3"><div class="metric"><span>Weight</span><b>${lw?round(mval(lw))+' '+wU():'–'}</b></div><div class="metric"><span>Waist</span><b>${lc?round(mval(lc))+' '+cU():'–'}</b></div><div class="metric"><span>Walk + run / wk</span><b>${wm}${S.profile.walkGoal?' / '+S.profile.walkGoal:''} min</b></div></div>
  <h2>Quick log</h2><div class="grid2"><button class="btn sec" data-act="sheet" data-s="weight">Log weight</button><button class="btn sec" data-act="sheet" data-s="waist">Log waist</button><button class="btn sec" data-act="sheet" data-s="walk">Log walk / run</button><button class="btn sec" data-act="sheet" data-s="meal">Log meal</button></div>
@@ -555,20 +599,29 @@ function viewWorkouts(){
  const hist=[...S.sessions].reverse().slice(0,15);
  const walks=[...S.walks].sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,15);
  const rtList=k=>`<div class="list">${ROUTINES[k].items.map((it,i)=>`<div data-act="ritem" data-k="${k}" data-i="${i}" style="cursor:pointer"><div class="thumb">${figure(POSES[it.p][POSES[it.p].length>1?1:0])}</div><div class="grow"><b>${esc(it.n)}</b><div class="mut sm">${itemSecs(it)} s${it.side?' · both sides':''}</div></div><span class="mut">›</span></div>`).join('')}</div>`;
- const planCard=p=>{const d=estParts(p);return `<div class="card"><div class="row sp"><h3>${esc(PLAN_TITLE[p])}</h3><span class="mut sm">~${d.total} min</span></div>
+ const planCard=p=>{const d=estParts(p),rk=rtKeys(p),circ=CIRCUIT[p],rd=circ?planRounds(p):0;return `<div class="card"><div class="row sp"><h3>${esc(PLAN_TITLE[p])}</h3><span class="mut sm">~${d.total} min</span></div>
+ ${circ?`<p class="sm" style="margin:4px 0 0">No dumbbells or mat, just clear floor space. Use it instead of A or B when you're traveling.</p>`:''}
  <p class="mut sm" style="margin:2px 0 0">${durLine(p)}</p>
- ${sectionHead(1,'Warm-up',d.w?d.w+' min':'off in Settings')}${d.w?rtList('warmup'):''}
- ${sectionHead(2,'Main workout','~'+d.main+' min')}
- <div class="list">${S.plans[p].map(e=>{const x=EX[e.ex];return `<div data-act="exinfo" data-ex="${e.ex}" style="cursor:pointer"><div class="thumb">${figure(POSES[x.pose][POSES[x.pose].length>1?1:0])}</div><div class="grow"><b>${esc(x.name)}</b><div class="mut sm">${e.sets} × ${e.secs?rngS(e)+' s':rngR(e)}${x.side?' '+x.side:''}${x.start?' · '+startText(e.ex):(x.load?' · bodyweight first':'')}</div></div><span class="mut">›</span></div>`}).join('')}</div>
- ${sectionHead(3,'Cooldown',d.c?'~'+rangeMin(d.c)+' min':'off in Settings')}${d.c?rtList('cooldown'):''}
- <div class="grid2" style="margin-top:12px"><button class="btn" data-act="sheet" data-s="plan" data-p="${p}">Start</button><button class="btn sec" data-act="sheet" data-s="editplan" data-p="${p}">Edit plan &amp; loads</button></div></div>`};
- return `<h1>Workouts</h1><div class="tip" style="margin:8px 0">${esc(phaseText())}</div><p class="mut" style="margin:8px 0 0">Tap any move to see how it looks and the cues.</p>
- ${planCard('A')}${planCard('B')}
+ ${sectionHead(1,'Warm-up',d.w?d.w+' min':'off in Settings')}${d.w?rtList(rk.w):''}
+ ${sectionHead(2,'Main workout',(circ?rd+' round'+(rd>1?'s':'')+' · ':'')+'~'+d.main+' min')}
+ ${circ?`<p class="mut sm" style="margin:0 0 4px">Do each exercise once, then start the next round. Rest about 30–60 s between exercises and up to 90 s between rounds.</p>`:''}
+ <div class="list">${S.plans[p].map(e=>{const x=EX[e.ex];return `<div data-act="exinfo" data-ex="${e.ex}" style="cursor:pointer"><div class="thumb">${figure(POSES[x.pose][POSES[x.pose].length>1?1:0])}</div><div class="grow"><b>${esc(x.name)}</b><div class="mut sm">${circ?(e.secs?rngS(e)+' s':rngR(e)+(x.side?'':' reps'))+(x.side?' '+x.side:'')+' · '+esc(x.focus.toLowerCase()):`${e.sets} × ${e.secs?rngS(e)+' s':rngR(e)}${x.side?' '+x.side:''}${x.start?' · '+startText(e.ex):(x.load?' · bodyweight first':'')}`}</div></div><span class="mut">›</span></div>`}).join('')}</div>
+ ${sectionHead(3,'Cooldown',d.c?'~'+rangeMin(d.c)+' min':'off in Settings')}${d.c?rtList(rk.c):''}
+ ${circ?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">How to progress</summary><ul class="cues sm">${C_TIPS.progress.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+ <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Safety notes</summary><ul class="cues sm">${C_TIPS.safety.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
+ <div class="grid2" style="margin-top:12px"><button class="btn" data-act="sheet" data-s="plan" data-p="${p}">Start</button><button class="btn sec" data-act="sheet" data-s="editplan" data-p="${p}">${circ?'Edit rounds &amp; reps':'Edit plan &amp; loads'}</button></div>
+ ${circ?`<button class="btn full ${S.sched.travel?'':'sec'}" style="margin-top:8px" data-act="travel">${S.sched.travel?'Travel mode is on · switch back to A/B':'Travel mode: use C on strength days'}</button>
+ <p class="mut sm" style="margin:6px 0 0">Travel mode swaps A/B for C on your strength days until you turn it off. For a single day, use “Change today's plan” on Today.</p>`:''}</div>`};
+ return `<h1>Workouts</h1><p class="mut" style="margin:8px 0 0">Tap any move to see how it looks and the cues.</p>
+ <h2>Running</h2>
  ${[['runwarm','Gentle moving warm-up to do before a run. Save the held stretches for after.','Start warm-up'],['runcool','An easy walk, then gentle stretches for the muscles running works most.','Start cooldown']].map(([k,d,b])=>`<div class="card"><div class="row sp"><h3>${ROUTINES[k].title}</h3><span class="mut sm">~${rwMin(k)} min</span></div>
  <p class="mut sm" style="margin:2px 0 0">${d}</p>${rtList(k)}
  <button class="btn full" style="margin-top:12px" data-act="rwOpen" data-k="${k}">${b}</button></div>`).join('')}
+ <h2>Strength</h2><div class="tip" style="margin:8px 0">${esc(phaseText())}</div>
+ ${planCard('A')}${planCard('B')}
  <div class="card"><h3>Starting loads (editable)</h3><table><tr><th>Exercise</th><th>Start with</th></tr>${Object.keys(EX).filter(k=>EX[k].start).map(k=>`<tr><td>${esc(EX[k].name.replace('Dumbbell ',''))}</td><td>${startText(k)}</td></tr>`).join('')}<tr><td>Reverse lunge</td><td>bodyweight</td></tr><tr><td>Dead bug, plank, reverse crunch</td><td>bodyweight</td></tr></table>
  <p class="mut sm">Each exercise has its own load, and you can change it per set while you work out. Pick a weight you can control with good form. If a heavier weight is too hard, go back to the previous one.</p></div>
+ <h2>Travel (no equipment)</h2>${planCard('C')}
  <h2>History</h2>${hist.length?`<div class="card list">${hist.map(s=>`<div><div class="grow"><b>${esc(PLAN_TITLE[s.plan].split(':')[0])}${s.light?' (light)':''}${s.status!=='completed'?' ('+s.status+')':''}</b><div class="mut sm">${fmtD(s.completedAt||s.startedAt)} · ${Math.round(s.durationSec/60)} min · ${s.sets.filter(z=>z.done).length} sets${s.partial?' · partial':''}</div>${s.note?`<div class="sm">${esc(s.note)}</div>`:''}</div><button class="btn sm ghost" data-act="delSession" data-id="${s.id}">Delete</button></div>`).join('')}</div>`:`<div class="card mut c">Your finished workouts will show up here.</div>`}
  <h2>Walks and runs</h2>${walks.length?`<div class="card list">${walks.map(w=>`<div><div class="grow"><b>${w.kind==='run'?'Run':'Walk'}</b><div class="mut sm">${fmtD(w.at)} · ${esc(w.min)} min${w.dist?' · '+esc(w.dist)+' km':''}${w.steps?' · '+esc(w.steps)+' steps':''}</div>${w.note?`<div class="sm">${esc(w.note)}</div>`:''}</div><button class="btn sm ghost" data-act="editWalk" data-id="${esc(w.id)}">Edit</button><button class="btn sm ghost" data-act="delWalkAsk" data-id="${esc(w.id)}">Delete</button></div>`).join('')}</div>`:`<div class="card mut c">Your logged walks and runs will show up here.</div>`}`;
 }
@@ -626,13 +679,14 @@ function viewSettings(){
  <div class="grid2"><div><label class="l">Height (cm)</label><input data-pref="heightCm" inputmode="decimal" value="${p.heightCm}"></div><div><label class="l">Rest timer (sec)</label><input data-pref="restSec" inputmode="numeric" value="${p.restSec}"></div></div>
  <div class="grid2"><div><label class="l">Dumbbell unit</label>${sel('dbUnit',['lb','kg'])}</div><div><label class="l">Weekly walk goal (min, optional)</label><input data-pref="walkGoal" inputmode="numeric" value="${esc(p.walkGoal)}" placeholder="none"></div></div>
  <label class="l">Longer-walk step goal (optional)</label><input data-pref="stepGoal" inputmode="numeric" value="${esc(p.stepGoal)}" placeholder="none">
- <label class="row" style="margin-top:14px"><input type="checkbox" style="width:22px;min-height:22px" data-pref="warmup" ${p.warmup!==false?'checked':''}> <span>Include 7-minute warm-up (you can still skip it)</span></label>
+ <label class="row" style="margin-top:14px"><input type="checkbox" style="width:22px;min-height:22px" data-pref="warmup" ${p.warmup!==false?'checked':''}> <span>Include warm-up (7 min; 5 min for Workout C; you can still skip it)</span></label>
  <label class="row" style="margin-top:8px"><input type="checkbox" style="width:22px;min-height:22px" data-pref="cooldown" ${p.cooldown!==false?'checked':''}> <span>Include cooldown</span></label>
  <label class="l">Daily protein target (g)</label><input data-pref="protein" inputmode="numeric" value="${p.protein}">
  <label class="row" style="margin-top:14px"><input type="checkbox" style="width:22px;min-height:22px" data-pref="trackCalories" ${p.trackCalories?'checked':''}> <span>Track calories (optional)</span></label>
  ${p.trackCalories?`<label class="l">Maintenance calorie target (optional)</label><input data-pref="calTarget" inputmode="numeric" value="${esc(p.calTarget)}">`:''}</div>
  <div class="card"><h3>Weekly schedule</h3><p class="mut sm" style="margin-top:2px">Strength days alternate A/B automatically, continuing across weeks.</p>
- ${WD.map((d,i)=>`<div class="row" style="margin:6px 0"><b style="width:42px">${d}</b><select data-wd="${i}">${Object.keys(SCHED_LABEL).map(k=>`<option value="${k}" ${S.sched.week[i]===k?'selected':''}>${SCHED_LABEL[k]}</option>`).join('')}</select></div>`).join('')}</div>
+ ${WD.map((d,i)=>`<div class="row" style="margin:6px 0"><b style="width:42px">${d}</b><select data-wd="${i}">${Object.keys(SCHED_LABEL).map(k=>`<option value="${k}" ${S.sched.week[i]===k?'selected':''}>${SCHED_LABEL[k]}</option>`).join('')}</select></div>`).join('')}
+ <label class="row" style="margin-top:12px"><input type="checkbox" style="width:22px;min-height:22px" data-travel ${S.sched.travel?'checked':''}> <span>Travel mode: strength days use Workout C (no equipment) instead of A/B</span></label></div>
  <div class="card"><h3>Reminders</h3><p class="mut sm" style="margin-bottom:0">iPhone web apps can't reliably schedule local notifications. For a workout reminder, add a repeating alarm in the Clock app or an event in Reminders for the days above.</p></div>
  <div class="card"><h3>Your data</h3><p class="mut sm" style="margin-top:2px">Everything stays on this device unless you turn on the optional GitHub backup below. Your own photos and clips are saved here too, but they are not part of Export JSON. Exercise photos come from the Free Exercise DB (public domain).</p>
  <div class="grid2"><button class="btn sec" data-act="export">Export JSON</button><button class="btn sec" data-act="copyExport">Copy JSON</button></div>
@@ -710,10 +764,13 @@ const elapsed=A=>A.acc+(A.runStart?Date.now()-A.runStart:0);
 function startWorkout(plan,light){
  if(S.active){ui.player=true;wakeOn();return render()}
  unlockAudio();
- const steps=[];
- if(S.profile.warmup!==false)steps.push({type:'routine',key:'warmup'});
- S.plans[plan].forEach(e=>steps.push({type:'ex',ex:e.ex,sets:light?Math.min(e.sets,2):e.sets,reps:e.reps,repsMax:e.repsMax,secs:e.secs,secsMax:e.secsMax}));
- if(S.profile.cooldown!==false)steps.push({type:'routine',key:'cooldown'});
+ const steps=[],rk=rtKeys(plan);
+ if(S.profile.warmup!==false)steps.push({type:'routine',key:rk.w});
+ if(CIRCUIT[plan]){// rounds: one set of every exercise per round; an exercise with fewer sets drops out of later rounds
+  const rounds=light?1:planRounds(plan);
+  for(let r=1;r<=rounds;r++)S.plans[plan].forEach(e=>{if(e.sets>=r)steps.push({type:'ex',ex:e.ex,sets:1,reps:e.reps,repsMax:e.repsMax,secs:e.secs,secsMax:e.secsMax,round:r,rounds})})}
+ else S.plans[plan].forEach(e=>steps.push({type:'ex',ex:e.ex,sets:light?Math.min(e.sets,2):e.sets,reps:e.reps,repsMax:e.repsMax,secs:e.secs,secsMax:e.secsMax}));
+ if(S.profile.cooldown!==false)steps.push({type:'routine',key:rk.c});
  const log=steps.map(st=>st.type==='ex'?[...Array(st.sets)].map(()=>({w:EX[st.ex].load?String(lastWeightFor(st.ex)):'',r:st.secs?st.secs:st.reps,done:false})):[]);
  S.active={id:uid(),plan,light:!!light,startedAt:new Date().toISOString(),idx:0,steps,log,rt:{},acc:0,runStart:Date.now(),paused:false,rest:null,hold:null,seen:Date.now()};
  save();ui.player=true;closeSheet();wakeOn();render();
@@ -734,15 +791,22 @@ function startTimer(kind,secs,extra={}){const A=S.active;if(A.paused){toast('Res
  unlockAudio();const ms=secs*1000;A[kind]=Object.assign({dur:ms,rem:ms,endsAt:Date.now()+ms,step:A.idx,auto:false,mid:false},extra);save();render()}
 function timerEnded(kind){
  const A=S.active,t=A[kind];if(!t)return;
- if(kind==='rest'){A.rest=null;beep(2);toast('Rest over. Next set when you are ready.');save();return render()}
+ if(kind==='rest'){A.rest=null;beep(2);toast(A.steps[A.idx].round?'Rest over. Go when you are ready.':'Rest over. Next set when you are ready.');save();return render()}
  A.hold=null;beep(3,988);
  const st=A.steps[t.step];
- if(st.type==='ex'){const row=A.log[t.step][t.set];if(row){row.done=true;row.r=st.secs}
+ if(st.type==='ex'){const row=A.log[t.step][t.set];if(row){row.done=true;row.r=st.round?Math.round(t.dur/1000/(t.side?2:1)):st.secs}
+  if(st.round&&circuitNext())return;
   const left=A.log[t.step].some(r=>!r.done);if(left&&S.profile.restSec>0)startTimer('rest',S.profile.restSec);else{save();render()}return}
  const R=ROUTINES[st.key],rs=rtState(A,t.step);rs.done[t.item]=true;
  if(t.item<R.items.length-1)return startItem(t.step,t.item+1);
  toast(R.title+' complete. Tap Next when you are ready.');save();render();
 }
+// rounds: after an exercise is done, move on to the next one and rest there (longer before a new round)
+function circuitNext(){const A=S.active,st=A.steps[A.idx],nx=A.steps[A.idx+1];
+ if(A.paused||!nx||nx.type!=='ex')return false;
+ const newRound=nx.round!==st.round;A.idx++;A.hold=null;A.rest=null;
+ if(S.profile.restSec>0)startTimer('rest',newRound?C_ROUND_REST:C_REST,{newRound});else{save();render()}
+ $('#player').scrollTop=0;return true}
 function tick(){
  const A=S.active;if(!A||!ui.player)return;
  A.seen=Date.now();
@@ -760,11 +824,12 @@ function renderPlayer(){
  const P=$('#player'),A=S.active;P.hidden=false;
  const st=A.steps[A.idx],n=A.steps.length,total=A.log.reduce((a,l)=>a+l.length,0),done=A.log.reduce((a,l)=>a+l.filter(r=>r.done).length,0);
  const hold=A.hold&&A.hold.step===A.idx?A.hold:null,rest=A.rest;
+ const rk=rtKeys(A.plan),role=x=>x.type!=='routine'?'ex':x.key===rk.w?'warmup':'cooldown';
  let body='',secName='';
  if(st.type==='routine'){
   const R=ROUTINES[st.key],rs=rtState(A,A.idx),it=R.items[rs.i];secName=R.title;
   body=`<h2 style="margin:12px 0 2px">${R.title} · ${Math.round(routineSecs(st.key)/6)/10} min</h2>
-  <p class="mut sm" style="margin:0 0 10px">${st.key==='warmup'?'Easy and gentle. Raise your heart rate gradually.':'Slow and gentle. No forcing or bouncing; breathe normally.'}</p>
+  <p class="mut sm" style="margin:0 0 10px">${role(st)==='warmup'?'Easy and gentle. Raise your heart rate gradually.':'Slow and gentle. No forcing or bouncing; breathe normally.'}</p>
   <div class="card"><div class="row sp"><b>${esc(it.n)}</b><span class="pill">${itemSecs(it)} s${it.side?' · both sides':''}</span></div>
   <p class="sm" style="margin:6px 0 10px">${esc(it.t)}</p>${mediaBlock(it.p,it.p,it.fl)}</div>
   ${hold?timerCard('hold',it.n,hold):`<div class="grid2"><button class="btn" data-act="rtstart">Start</button><button class="btn sec" data-act="rtmark">Mark done</button></div>`}
@@ -772,20 +837,22 @@ function renderPlayer(){
   <div class="card list" style="margin-top:12px">${R.items.map((x,j)=>`<div data-act="rtgo" data-i="${j}" style="cursor:pointer"><span class="setn" style="${rs.done[j]?'background:var(--acc);color:#fff':''}">${rs.done[j]?'✓':j+1}</span><div class="grow" style="${j===rs.i?'font-weight:700':''}">${esc(x.n)}</div><span class="mut sm">${itemSecs(x)} s</span></div>`).join('')}</div>`;
  } else {
   const e=EX[st.ex],rows=A.log[A.idx],unit=dbU(),side=e.side?' '+e.side:'';secName='Main workout';
-  const target=st.secs?`${st.sets} × ${rngS(st)} s${side}`:`${st.sets} × ${rngR(st)}${side}`;
-  body=`<div class="row sp" style="margin:10px 0 6px"><div class="grow"><h2 style="margin:0">${esc(e.name)}</h2><div class="mut sm">${esc(e.focus)}</div></div><span class="pill">${target}</span></div>
+  const rd=st.round,target=rd?(st.secs?rngS(st)+' s':rngR(st)+(e.side?'':' reps'))+side:st.secs?`${st.sets} × ${rngS(st)} s${side}`:`${st.sets} × ${rngR(st)}${side}`;
+  body=`${rd?`<div class="row sp" style="margin:12px 0 0"><span class="pill">Round ${rd} of ${st.rounds}</span><span class="mut sm">Exercise ${A.steps.slice(0,A.idx+1).filter(x=>x.round===rd).length} of ${A.steps.filter(x=>x.round===rd).length}</span></div>`:''}
+  <div class="row sp" style="margin:10px 0 6px"><div class="grow"><h2 style="margin:0">${esc(e.name)}</h2><div class="mut sm">${esc(e.focus)}</div></div><span class="pill">${target}</span></div>
   <div class="card" style="padding:10px">${mediaBlock(st.ex,e.pose,e.fl)}</div>
   ${e.start?`<div class="tip sm">Suggested starting load: <b>${startText(st.ex)}</b>. Edit it below any time. Pick a load you can control with good form.</div>`:(e.load?`<div class="tip sm">Bodyweight at first. Add a dumbbell once it feels easy.</div>`:'')}
   <div class="card" style="padding:4px 16px"><div class="row sp" data-act="cues" style="cursor:pointer;padding:8px 0"><b>Form cues</b><span class="mut">${ui.showCues?'Hide':'Show'}</span></div>${ui.showCues?`<ul class="cues sm" style="margin-top:0">${e.cues.concat(GENERAL_CUES).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}</div>
-  <div class="card"><h3 style="margin-bottom:6px">Sets</h3>${e.start?`<div class="mut sm" style="margin-bottom:4px">Weight is for ${e.start[1]}.</div>`:''}
-  ${rows.map((r,i)=>st.secs?`<div class="setrow ${r.done?'done':''}"><span class="setn">${i+1}</span><div class="grow">${r.done?`<b>${st.secs} s hold done</b>`:`${rngS(st)} s${e.side?' each side':''}`}</div>${e.load?`<label class="fld" style="max-width:96px"><input inputmode="decimal" data-k="w" data-i="${i}" value="${esc(r.w)}" placeholder="opt."><small>${unit}</small></label>`:''}${r.done?`<button class="chk" data-act="setdone" data-i="${i}" aria-label="Undo set">✓</button>`:`<button class="btn sm" data-act="startHold" data-secs="${st.secs*(e.side?2:1)}" data-set="${i}" data-side="${e.side?1:''}" ${hold?'disabled':''}>Start</button>`}</div>`
+  <div class="card"><h3 style="margin-bottom:6px">${rd?'This round':'Sets'}</h3>${e.start?`<div class="mut sm" style="margin-bottom:4px">Weight is for ${e.start[1]}.</div>`:''}
+  ${rows.map((r,i)=>st.secs?`<div class="setrow ${r.done?'done':''}"><span class="setn">${i+1}</span><div class="grow">${r.done?(rd?`<b>Hold done</b>`:`<b>${st.secs} s hold done</b>`):`${rngS(st)} s${e.side?' each side':''}`}</div>${rd&&r.done?`<label class="fld" style="max-width:96px"><input inputmode="numeric" data-k="r" data-i="${i}" value="${esc(r.r)}"><small>sec${e.side?' / side':''}</small></label>`:''}${e.load?`<label class="fld" style="max-width:96px"><input inputmode="decimal" data-k="w" data-i="${i}" value="${esc(r.w)}" placeholder="opt."><small>${unit}</small></label>`:''}${r.done?`<button class="chk" data-act="setdone" data-i="${i}" aria-label="Undo set">✓</button>`:`<button class="btn sm" data-act="startHold" data-secs="${st.secs*(e.side?2:1)}" data-set="${i}" data-side="${e.side?1:''}" ${hold?'disabled':''}>Start</button>`}</div>`
    :`<div class="setrow ${r.done?'done':''}"><span class="setn">${i+1}</span>${e.load?`<label class="fld"><input inputmode="decimal" data-k="w" data-i="${i}" value="${esc(r.w)}" placeholder="${esc(startVal(st.ex)||'BW')}"><small>${unit}</small></label>`:''}<label class="fld"><input inputmode="numeric" data-k="r" data-i="${i}" value="${esc(r.r)}"><small>reps</small></label><button class="chk" data-act="setdone" data-i="${i}" aria-label="Complete set ${i+1}">✓</button></div>`).join('')}
-  ${st.secs?'':`<p class="mut sm" style="margin:8px 0 0">${e.side?'Reps are per '+e.side.replace('per ','')+'. ':''}Tap ✓ after each set. Partial sets are saved too.</p>`}
-  <button class="btn sm sec" style="margin-top:8px" data-act="addset">+ Add set</button></div>
-  ${hold?timerCard('hold',e.side?'Hold (switch sides halfway)':'Hold',hold):''}${rest?timerCard('rest','Rest (60–90 s suggested)',rest):''}`;
+  ${rd?`<p class="mut sm" style="margin:8px 0 0">${st.secs?'When the hold ends you can change the seconds if you held longer or shorter. ':`${e.side?'Reps are per '+e.side.replace('per ','')+'. ':''}Enter the reps you did, then tap ✓. `}After this, the next exercise comes up with a short rest.</p>`
+   :`${st.secs?'':`<p class="mut sm" style="margin:8px 0 0">${e.side?'Reps are per '+e.side.replace('per ','')+'. ':''}Tap ✓ after each set. Partial sets are saved too.</p>`}
+  <button class="btn sm sec" style="margin-top:8px" data-act="addset">+ Add set</button>`}</div>
+  ${hold?timerCard('hold',e.side?'Hold (switch sides halfway)':'Hold',hold):''}${rest?timerCard('rest',rd?(rest.newRound?`Rest before round ${rd} (up to 90 s)`:'Rest 30–60 s, then this exercise'):'Rest (60–90 s suggested)',rest):''}`;
  }
- const last=A.idx===n-1,cur=st.type==='routine'?st.key:'ex';
- const secs=[['warmup','Warm-up'],['ex','Main workout'],['cooldown','Cooldown']].filter(([k])=>A.steps.some(x=>(x.type==='routine'?x.key:'ex')===k));
+ const last=A.idx===n-1,cur=role(st);
+ const secs=[['warmup','Warm-up'],['ex','Main workout'],['cooldown','Cooldown']].filter(([k])=>A.steps.some(x=>role(x)===k));
  P.innerHTML=`<div class="in">
  <div class="row sp"><button class="btn sm warn" data-act="stopAsk">Stop</button><div class="c"><div class="sm mut">${esc(PLAN_TITLE[A.plan].split(':')[0])}${A.light?' · light':''} · step ${A.idx+1}/${n}</div><b id="elapsed" style="font-variant-numeric:tabular-nums">${fmtT(elapsed(A))}</b></div><button class="btn sm ghost" data-act="minimize">Hide</button></div>
  <div class="row" style="gap:6px;margin:10px 0 0">${secs.map(([k,l])=>`<span class="chip ${k===cur?'on':''}" style="flex:1;text-align:center;padding:6px 4px;font-size:13px">${l}</span>`).join('')}</div>
@@ -813,7 +880,7 @@ function stopAsk(){
 }
 function finishWorkout(){
  const A=S.active;if(!A)return;
- const sets=[];A.steps.forEach((st,i)=>{if(st.type!=='ex')return;A.log[i].forEach((r,j)=>sets.push({exId:st.ex,name:EX[st.ex].name,set:j+1,weight:parseFloat(String(r.w).replace(',','.'))||0,unit:dbU(),reps:st.secs?0:(parseInt(r.r)||0),secs:st.secs||0,target:st.secs||st.reps,done:r.done}))});
+ const sets=[];A.steps.forEach((st,i)=>{if(st.type!=='ex')return;A.log[i].forEach((r,j)=>sets.push({exId:st.ex,name:EX[st.ex].name,set:st.round||j+1,weight:parseFloat(String(r.w).replace(',','.'))||0,unit:dbU(),reps:st.secs?0:(parseInt(r.r)||0),secs:st.secs?(st.round?(parseInt(r.r)||st.secs):st.secs):0,target:st.secs||st.reps,done:r.done}))});
  const dur=Math.round(elapsed(A)/1000),total=sets.length,done=sets.filter(s=>s.done).length;
  const s={id:A.id,plan:A.plan,light:A.light,startedAt:A.startedAt,completedAt:new Date().toISOString(),status:'completed',durationSec:dur,sets,note:'',partial:done<total};
  S.sessions.push(s);S.active=null;ui.player=false;wakeOff();save();closeSheet();render();summarySheet(s);
@@ -830,6 +897,7 @@ function summarySheet(s){
  sheet(`<h3>Nice work${s.partial?' (partial session)':''}</h3><p class="mut sm" style="margin-top:2px">Every session counts, even a short one.</p>
  <div class="grid3" style="margin:12px 0"><div class="metric"><span>Duration</span><b>${Math.max(1,Math.round(s.durationSec/60))} min</b></div><div class="metric"><span>Exercises</span><b>${exs.length}</b></div><div class="metric"><span>Sets</span><b>${done.length}</b></div></div>
  ${recsL.length?`<div class="tip">${recsL.map(esc).join('<br><br>')}</div>`:''}
+ ${CIRCUIT[s.plan]?`<div class="tip">Next time, change only one thing: a few more reps within the ranges, 5 more seconds on the planks, or one more round once these rounds feel controlled and you recover well. Sore abs or legs? Walk instead and leave Workout C for another day.</div>`:''}
  <label class="l">Notes (optional)</label><textarea id="sn" rows="2" placeholder="How did it feel?"></textarea>
  <button class="btn full" style="margin-top:12px" data-act="saveNote" data-id="${s.id}">Done</button>`);
 }
@@ -865,9 +933,11 @@ const A_={
  delMeal(d){S.food=S.food.filter(f=>f.id!==d.id);save();closeSheet();render()},
  addWater(d){const ml=d.ml==='custom'?parseInt($('#wl').value):parseInt(d.ml);if(!(ml>0)){toast('Enter an amount.');return}S.water.push({id:uid(),at:new Date().toISOString(),ml});save();closeSheet();render();toast('+'+ml+' ml')},
  range(d){ui.range[d.k]=+d.d;render()},
+ travel(){S.sched.travel=!S.sched.travel;save();render();toast(S.sched.travel?'Travel mode on. Strength days use Workout C.':'Travel mode off. Back to Workouts A and B.')},
  setToday(d){const k=dkey(new Date());if(d.p)S.sched.override[k]=d.p;else delete S.sched.override[k];save();closeSheet();render()},
  savePlan(d){const p=d.p;S.startLoads=S.startLoads||{};
-  S.plans[p].forEach((e,i)=>{const sets=parseInt($('#pe-s'+i).value),r=parseInt($('#pe-r'+i).value),m=parseInt($('#pe-m'+i).value),l=$('#pe-l'+i)?parseFloat($('#pe-l'+i).value.replace(',','.')):NaN;
+  const rd=$('#pe-rounds')?parseInt($('#pe-rounds').value):NaN;if($('#pe-rounds')&&!(rd>=1&&rd<=5)){toast('Rounds: choose 1 to 5.');return}
+  S.plans[p].forEach((e,i)=>{const sets=$('#pe-s'+i)?parseInt($('#pe-s'+i).value):rd,r=parseInt($('#pe-r'+i).value),m=parseInt($('#pe-m'+i).value),l=$('#pe-l'+i)?parseFloat($('#pe-l'+i).value.replace(',','.')):NaN;
    if(sets>0&&sets<=10)e.sets=sets;
    const k=e.secs?'secs':'reps',kM=k+'Max';
    if(r>0&&r<=300){e[k]=r;if(m>r)e[kM]=m;else delete e[kM]}
@@ -882,6 +952,7 @@ const A_={
  next(){goStep(S.active.idx+1)},prev(){goStep(S.active.idx-1)},skipStep(){const A=S.active;if(A.idx===A.steps.length-1)stopAsk();else goStep(A.idx+1)},
  cues(){ui.showCues=!ui.showCues;renderPlayer()},
  setdone(d){const A=S.active,row=A.log[A.idx][+d.i];row.done=!row.done;
+  if(row.done&&A.steps[A.idx].round&&circuitNext()){beep(1,740);return}
   if(row.done&&!A.paused&&A.log[A.idx].some(r=>!r.done)&&S.profile.restSec>0){startTimer('rest',S.profile.restSec);return}
   if(row.done)beep(1,740);if(!row.done)A.rest=null;save();renderPlayer()},
  startHold(d){startTimer('hold',+d.secs,{set:+d.set,side:!!d.side})},
@@ -931,6 +1002,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.gh){const c
   if(k==='walkGoal'||k==='stepGoal')v=parseInt(v)>0?parseInt(v):''
   if(k==='weightUnit'||k==='waistUnit'){}
   S.profile[k]=v;save();render()}
+ else if(t.dataset.travel!==undefined){S.sched.travel=t.checked;save();render()}
  else if(t.dataset.wd!==undefined){S.sched.week[+t.dataset.wd]=t.value;save()}
  else if(t.dataset.media&&t.files&&t.files[0]){const f=t.files[0],key=t.dataset.media;
   if(f.size>80*1024*1024){toast('That file is over 80 MB. Choose a shorter clip.');t.value='';return}

@@ -34,7 +34,7 @@ function boot(saved) {
 }
 
 const fresh = () => { const a = boot(); a.run('S.onboarded=true;save()'); return a; };
-const stepKinds = steps => steps.map(s => (s.type === 'routine' ? 'routine:' + s.key : `${s.ex}${s.round ? '@' + s.round : ''}x${s.sets}`));
+const stepKinds = steps => steps.map(s => (s.type === 'routine' ? 'routine:' + s.key : `${s.ex}x${s.sets}`));
 
 test('Workout A and B definitions are unchanged', () => {
   const { get } = fresh();
@@ -55,7 +55,7 @@ test('Workout C follows the spec: 7 exercises, ranges, 5-min warm-up, 3-5 min co
   const { get } = fresh();
   const c = get('DEF_PLANS.C');
   assert.deepEqual(c.map(e => e.ex), ['bwsquat', 'bwlunge', 'plank', 'deadbug', 'revcrunch', 'sideplank', 'bicycle']);
-  assert.ok(c.every(e => e.sets === 2), 'starts at 2 rounds');
+  assert.ok(c.every(e => e.sets === 2), 'starts at 2 sets');
   const r = e => (e.secs ? `${e.secs}-${e.secsMax}s` : `${e.reps}-${e.repsMax}`);
   assert.deepEqual(c.map(r), ['8-12', '8-10', '20-30s', '6-8', '8-12', '15-30s', '8-12']);
   assert.equal(get('EX.bwlunge.side'), 'per leg');
@@ -106,36 +106,36 @@ test('a single day can be switched to C, and Today shows it', () => {
   assert.equal(a.get('planFor(new Date())'), 'C');
   const page = a.els.get('#app').innerHTML;
   assert.match(page, /Workout C: No-equipment core \+ full body/);
-  assert.match(page, /Lighter session \(1 round\)/);
+  assert.match(page, /Lighter session \(1 set each\)/);
   a.run('todaySheet()');
   assert.match(a.els.get('#sheetHost').innerHTML, /data-p="C"/);
 });
 
-test('starting C builds rounds; lighter session is 1 round; 3 rounds after editing', () => {
+test('starting C uses straight sets like A/B; lighter session is 1 set each; sets are editable', () => {
   const a = fresh();
-  a.run('startWorkout("C")');
   const ex = ['bwsquat', 'bwlunge', 'plank', 'deadbug', 'revcrunch', 'sideplank', 'bicycle'];
-  assert.deepEqual(stepKinds(a.get('S.active.steps')), ['routine:cwarm', ...ex.map(e => e + '@1x1'), ...ex.map(e => e + '@2x1'), 'routine:ccool']);
-  assert.ok(a.get('S.active.steps').filter(s => s.type === 'ex').every(s => s.rounds === 2));
+  a.run('startWorkout("C")');
+  assert.deepEqual(stepKinds(a.get('S.active.steps')), ['routine:cwarm', ...ex.map(e => e + 'x2'), 'routine:ccool']);
+  assert.ok(a.get('S.active.steps').every(s => s.round === undefined), 'no rounds');
   a.run('A_.discard()');
   a.run('startWorkout("C",true)');
-  assert.deepEqual(stepKinds(a.get('S.active.steps')), ['routine:cwarm', ...ex.map(e => e + '@1x1'), 'routine:ccool']);
+  assert.deepEqual(stepKinds(a.get('S.active.steps')), ['routine:cwarm', ...ex.map(e => e + 'x1'), 'routine:ccool']);
   a.run('A_.discard()');
-  // edit rounds through the edit sheet
+  // edit sets through the edit sheet, like A/B (no load boxes: no equipment)
   a.run('planEditSheet("C")');
-  assert.match(a.els.get('#sheetHost').innerHTML, /id="pe-rounds"/);
-  assert.doesNotMatch(a.els.get('#sheetHost').innerHTML, /id="pe-s0"/);
-  a.setEl('#pe-rounds', 3);
-  a.get('S.plans.C').forEach((e, i) => { a.setEl('#pe-r' + i, e.secs || e.reps); a.setEl('#pe-m' + i, e.secsMax || e.repsMax); });
+  const sh = a.els.get('#sheetHost').innerHTML;
+  assert.match(sh, /id="pe-s0"/);
+  assert.doesNotMatch(sh, /id="pe-l0"|pe-rounds/);
+  a.get('S.plans.C').forEach((e, i) => { a.setEl('#pe-s' + i, i === 0 ? 3 : e.sets); a.setEl('#pe-r' + i, e.secs || e.reps); a.setEl('#pe-m' + i, e.secsMax || e.repsMax); });
   const before = a.get('S.plans.A');
   a.run('A_.savePlan({p:"C"})');
-  assert.ok(a.get('S.plans.C').every(e => e.sets === 3));
+  assert.deepEqual(a.get('S.plans.C').map(e => e.sets), [3, 2, 2, 2, 2, 2, 2]);
   assert.deepEqual(a.get('S.plans.A'), before);
   a.run('startWorkout("C")');
-  assert.equal(a.get('S.active.steps').filter(s => s.type === 'ex').length, 21);
+  assert.equal(stepKinds(a.get('S.active.steps'))[1], 'bwsquatx3');
 });
 
-test('starting A is unchanged: straight sets, no rounds, regular warm-up and cooldown', () => {
+test('starting A is unchanged: straight sets, regular warm-up and cooldown', () => {
   const a = fresh();
   a.run('startWorkout("A")');
   assert.deepEqual(stepKinds(a.get('S.active.steps')), ['routine:warmup', 'gobletx2', 'rdlx2', 'rowx2', 'floorx2', 'deadbugx2', 'routine:cooldown']);
@@ -143,39 +143,37 @@ test('starting A is unchanged: straight sets, no rounds, regular warm-up and coo
   a.run('goStep(1);A_.setdone({i:"0"})');
   assert.equal(a.get('S.active.idx'), 1);
   assert.equal(a.get('S.active.rest.dur'), 75000);
+  assert.match(a.els.get('#player').innerHTML, /Rest \(60–90 s suggested\)/);
   a.run('A_.discard();startWorkout("B")');
   assert.deepEqual(stepKinds(a.get('S.active.steps')), ['routine:warmup', 'pressx2', 'lungex2', 'curlx2', 'plankx2', 'revcrunchx2', 'suitcasex2', 'routine:cooldown']);
 });
 
-test('C flow: tick moves to the next exercise with 45 s rest, 90 s before round 2; holds and reps are recorded', () => {
+test('C flow: both sets back to back with a 45 s rest, like A/B; holds and reps are recorded', () => {
   const a = fresh();
   a.run('startWorkout("C");goStep(1)');
   a.run('A_.setdone({i:"0"})');
-  assert.equal(a.get('S.active.idx'), 2);
-  assert.deepEqual(a.get('[S.active.rest.dur,S.active.rest.newRound]'), [45000, false]);
-  // record actual reps on the lunge, then tick
-  a.run('S.active.log[2][0].r="9";A_.setdone({i:"0"})');
-  assert.equal(a.get('S.active.idx'), 3);
-  // plank: run the hold to the end (+10 s added) and let the timer finish
-  a.run('A_.startHold({secs:"20",set:"0",side:""});A_.tadd({k:"hold"});S.active.hold.endsAt=Date.now()-1;tick()');
-  assert.equal(a.get('S.active.log[3][0].done'), true);
-  assert.equal(a.get('S.active.log[3][0].r'), 30);
-  assert.equal(a.get('S.active.idx'), 4);
-  // last exercise of round 1 -> longer rest before round 2
-  a.run('goStep(7);A_.setdone({i:"0"})');
-  assert.equal(a.get('S.active.idx'), 8);
-  assert.deepEqual(a.get('[S.active.steps[8].round,S.active.rest.dur,S.active.rest.newRound]'), [2, 90000, true]);
-  // last exercise of the last round stays put (cooldown is next)
-  a.run('goStep(14);A_.setdone({i:"0"})');
-  assert.equal(a.get('S.active.idx'), 14);
+  assert.equal(a.get('S.active.idx'), 1, 'stays on the same exercise for set 2');
+  assert.equal(a.get('S.active.rest.dur'), 45000);
+  const p = a.els.get('#player').innerHTML;
+  assert.match(p, /Rest \(30–60 s suggested\)/);
+  assert.match(p, /2 × 8–12/);
+  assert.match(p, /\+ Add set/);
+  assert.doesNotMatch(p, /Round \d/);
+  // set 2 with the actual reps: no new rest after the last set, and it does not jump ahead
+  a.run('S.active.rest=null;S.active.log[1][1].r="11";A_.setdone({i:"1"})');
+  assert.equal(a.get('S.active.idx'), 1);
+  assert.equal(a.get('S.active.rest'), null);
+  // plank: the hold timer finishing ticks the set and starts the rest
+  a.run('goStep(3);A_.startHold({secs:"20",set:"0",side:""});S.active.hold.endsAt=Date.now()-1;tick()');
+  assert.deepEqual(a.get('[S.active.idx,S.active.log[3][0].done,S.active.log[3][0].r,S.active.rest.dur]'), [3, true, 20, 45000]);
   a.run('finishWorkout()');
   const s = a.get('S.sessions[0]');
   assert.equal(s.plan, 'C');
   assert.equal(s.sets.length, 14);
-  assert.equal(s.sets.filter(x => x.done).length, 5);
-  assert.deepEqual(s.sets.filter(x => x.exId === 'bwlunge').map(x => [x.set, x.reps, x.done]), [[1, 9, true], [2, 8, false]]);
-  assert.deepEqual(s.sets.filter(x => x.exId === 'plank').map(x => [x.set, x.secs]), [[1, 30], [2, 20]]);
-  assert.match(a.els.get('#sheetHost').innerHTML, /change only one thing/);
+  assert.equal(s.sets.filter(x => x.done).length, 3);
+  assert.deepEqual(s.sets.filter(x => x.exId === 'bwsquat').map(x => [x.set, x.reps, x.done]), [[1, 8, true], [2, 11, true]]);
+  assert.deepEqual(s.sets.filter(x => x.exId === 'plank').map(x => [x.set, x.secs, x.done]), [[1, 20, true], [2, 20, false]]);
+  assert.match(a.els.get('#sheetHost').innerHTML, /change only one thing.*a third set/);
 });
 
 test('every screen renders with C: all tabs, travel mode, every player step', () => {
@@ -189,19 +187,21 @@ test('every screen renders with C: all tabs, travel mode, every player step', ()
   const w = a.els.get('#app').innerHTML;
   assert.match(w, /<h2>Travel \(no equipment\)<\/h2>/);
   assert.match(w, /Travel mode is on · switch back to A\/B/);
-  assert.match(w, /8–10 per leg/);
-  assert.match(w, /15–30 s per side/);
-  assert.match(w, /2 rounds · ~/);
+  assert.match(w, /2 × 8–10 per leg/);
+  assert.match(w, /2 × 15–30 s per side/);
+  assert.match(w, /Edit sets &amp; reps/);
+  assert.doesNotMatch(w, /\brounds?\b/i);
   assert.ok(w.indexOf('Workout B: Full body') < w.indexOf('Workout C:'), 'C comes after A and B');
   a.run('ui.tab="settings";render()');
   assert.match(a.els.get('#app').innerHTML, /data-travel checked/);
   a.run('startWorkout("C")');
   const n = a.get('S.active.steps.length');
+  assert.equal(n, 9);
   for (let i = 0; i < n; i++) {
     a.run(`goStep(${i})`);
     const p = a.els.get('#player').innerHTML;
     assert.ok(p.includes('Workout C'), 'header at step ' + i);
-    if (i > 0 && i < n - 1) assert.match(p, /Round [12] of 2/);
+    if (i > 0 && i < n - 1) assert.match(p, /<span class="pill">2 × /);
   }
   a.run('goStep(0)');
   assert.match(a.els.get('#player').innerHTML, /chip on[^>]*>Warm-up/);

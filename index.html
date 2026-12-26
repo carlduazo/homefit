@@ -177,16 +177,15 @@ const GENERAL_CUES=['Breathe continuously; never hold your breath while pushing.
 const DEF_PLANS={
  A:[{ex:'goblet',sets:2,reps:12,repsMax:15},{ex:'rdl',sets:2,reps:12,repsMax:15},{ex:'row',sets:2,reps:12},{ex:'floor',sets:2,reps:12},{ex:'deadbug',sets:2,reps:10}],
  B:[{ex:'press',sets:2,reps:10,repsMax:12},{ex:'lunge',sets:2,reps:10},{ex:'curl',sets:2,reps:12,repsMax:15},{ex:'plank',sets:2,secs:20,secsMax:30},{ex:'revcrunch',sets:2,reps:12},{ex:'suitcase',sets:2,secs:30}],
- // no equipment, for travel. Done in rounds: sets = number of rounds
+ // no equipment, for travel
  C:[{ex:'bwsquat',sets:2,reps:8,repsMax:12},{ex:'bwlunge',sets:2,reps:8,repsMax:10},{ex:'plank',sets:2,secs:20,secsMax:30},{ex:'deadbug',sets:2,reps:6,repsMax:8},{ex:'revcrunch',sets:2,reps:8,repsMax:12},{ex:'sideplank',sets:2,secs:15,secsMax:30},{ex:'bicycle',sets:2,reps:8,repsMax:12}]
 };
 const PLAN_TITLE={A:'Workout A: Full body',B:'Workout B: Full body',C:'Workout C: No-equipment core + full body'};
 const PLAN_KEYS=['A','B','C'],isPlan=p=>PLAN_KEYS.includes(p);
-// circuit plans run as rounds (every exercise once, then the next round), with short rests between exercises
-const CIRCUIT={C:true},C_REST=45,C_ROUND_REST=90;
+// no-equipment plans (travel): straight sets like A/B, with the shorter 30-60 s rest from the plan
+const NOEQ={C:true},PLAN_REST={C:45},restFor=p=>S.profile.restSec>0?(PLAN_REST[p]||S.profile.restSec):0;
 const PLAN_RT={C:{w:'cwarm',c:'ccool'}},rtKeys=p=>PLAN_RT[p]||{w:'warmup',c:'cooldown'};
-const planRounds=p=>Math.max(1,...S.plans[p].map(e=>e.sets));
-const C_TIPS={progress:['First 1–2 sessions: 2 rounds, the lower end of each range, shorter holds.','When 2 rounds feel controlled, add reps within the ranges. Planks and side planks: add 5 seconds at a time.','Move to 3 rounds only when form and recovery stay good. Change one thing at a time: rounds, reps or hold time.','Dead bugs and reverse crunches: slow and controlled beats fast.'],
+const C_TIPS={progress:['First 1–2 sessions: 2 sets of each exercise, the lower end of each range, shorter holds.','When 2 sets feel controlled, add reps within the ranges. Planks and side planks: add 5 seconds at a time.','Move to 3 sets only when form and recovery stay good. Change one thing at a time: sets, reps or hold time.','Dead bugs and reverse crunches: slow and controlled beats fast.'],
  safety:['Mild muscle effort is expected; sharp pain is not. Stop or modify anything that causes pain, dizziness or unusual breathlessness.','If your legs are sore or stiff enough to affect stairs or walking, skip the lunges until you recover.','Leave a day between Workout C sessions if your abs are still sore. Walk on the other days.','Core work strengthens your abdominal muscles. It does not burn belly fat on its own.']};
 const SCHED_LABEL={S:'Strength (A/B)',walk30:'30-min walk',light:'Rest or light walk',run:'Running',long:'Longer walk',rest:'Rest'};
 const RUN_TEXT='Easy, conversational pace. New to running? Try run/walk intervals, for example 1 minute of easy running then 2 minutes walking, repeated for 15–25 minutes. Start with the guided pre-run warm-up (about 6 minutes) and finish with the post-run cooldown: an easy walk, then gentle stretches. Build time slowly. Skip it if you feel unwell, and stop for chest pain, dizziness or unusual breathlessness.';
@@ -277,7 +276,7 @@ const rngS=st=>st.secsMax?st.secs+'–'+st.secsMax:''+st.secs;
 const rngR=st=>st.repsMax?st.reps+'–'+st.repsMax:''+st.reps;
 function estParts(p){const rk=rtKeys(p);
  const w=S.profile.warmup!==false?routineSecs(rk.w)/60:0,c=S.profile.cooldown!==false?routineSecs(rk.c)/60:0;
- const rest=CIRCUIT[p]?(S.profile.restSec>0?C_REST:0):S.profile.restSec;
+ const rest=restFor(p);
  const m=Math.round(S.plans[p].reduce((a,e)=>a+e.sets*((e.secs?e.secs*(EX[e.ex].side?2:1):40)+rest),0)/60);
  return{w,main:m,c,total:Math.round(w+m+c)}}
 const estMin=p=>estParts(p).total;
@@ -514,12 +513,11 @@ function planStartSheet(p){
  <button class="btn full sec" style="margin-top:8px" data-act="startWorkout" data-p="${p}" data-light="1">${lightLabel(p)}</button>
  <button class="btn full ghost" style="margin-top:8px" data-act="closeSheet">Cancel</button>`);
 }
-const lightLabel=p=>CIRCUIT[p]?'Lighter session (1 round)':'Lighter session (max 2 sets)';
-function planEditSheet(p){const circ=CIRCUIT[p];
- sheet(`<h3>Edit ${esc(PLAN_TITLE[p])}</h3><p class="mut sm">${circ?'Rounds, then reps (or seconds) for each exercise with an optional upper end of the range. Change one thing at a time.':`Sets, reps (or seconds) and an optional upper end of the range. The load box sets the starting load in ${dbU()}.`} Applies to future sessions; past workouts are untouched.</p>
- ${circ?`<div class="row" style="margin-top:10px"><label class="fld"><input id="pe-rounds" inputmode="numeric" value="${planRounds(p)}"><small>rounds</small></label><span class="mut sm">Start with 2. Go to 3 when 2 feel controlled.</span></div>`:''}
- ${S.plans[p].map((e,i)=>{const x=EX[e.ex],isT=!!e.secs;return `<div style="margin:12px 0"><b>${esc(x.name)}</b>${circ&&x.side?` <span class="mut sm">${x.side}</span>`:''}<div class="row" style="margin-top:6px">
-  ${circ?'':`<label class="fld"><input id="pe-s${i}" inputmode="numeric" value="${e.sets}"><small>sets</small></label>`}
+const lightLabel=p=>NOEQ[p]?'Lighter session (1 set each)':'Lighter session (max 2 sets)';
+function planEditSheet(p){const ne=NOEQ[p];
+ sheet(`<h3>Edit ${esc(PLAN_TITLE[p])}</h3><p class="mut sm">${ne?'Sets, reps (or seconds) and an optional upper end of the range. Change one thing at a time.':`Sets, reps (or seconds) and an optional upper end of the range. The load box sets the starting load in ${dbU()}.`} Applies to future sessions; past workouts are untouched.</p>
+ ${S.plans[p].map((e,i)=>{const x=EX[e.ex],isT=!!e.secs;return `<div style="margin:12px 0"><b>${esc(x.name)}</b>${ne&&x.side?` <span class="mut sm">${x.side}</span>`:''}<div class="row" style="margin-top:6px">
+  <label class="fld"><input id="pe-s${i}" inputmode="numeric" value="${e.sets}"><small>sets</small></label>
   <label class="fld"><input id="pe-r${i}" inputmode="numeric" value="${isT?e.secs:e.reps}"><small>${isT?'sec':'reps'}</small></label>
   <label class="fld"><input id="pe-m${i}" inputmode="numeric" value="${(isT?e.secsMax:e.repsMax)||''}" placeholder="max"><small>to</small></label>
   ${x.start?`<label class="fld"><input id="pe-l${i}" inputmode="decimal" value="${startVal(e.ex)}"><small>${dbU()}</small></label>`:''}</div></div>`}).join('')}
@@ -560,7 +558,7 @@ function viewToday(){
   <div class="row" style="gap:6px;overflow:hidden">${ex.slice(0,4).map(e=>`<div class="thumb" style="flex:1">${figure(POSES[EX[e.ex].pose][0])}</div>`).join('')}</div>
   <p class="mut sm" style="margin:10px 0 12px">${ex.map(e=>EX[e.ex].name.replace('Dumbbell ','')).join(' · ')}</p>
   <button class="btn full" data-act="startWorkout" data-p="${p}">Start workout</button>
-  <div class="grid2" style="margin-top:8px"><button class="btn sec sm" data-act="startWorkout" data-p="${p}" data-light="1">Lighter session${CIRCUIT[p]?' (1 round)':''}</button><button class="btn sec sm" data-act="sheet" data-s="today">Change / skip today</button></div></div>`;
+  <div class="grid2" style="margin-top:8px"><button class="btn sec sm" data-act="startWorkout" data-p="${p}" data-light="1">Lighter session${NOEQ[p]?' (1 set each)':''}</button><button class="btn sec sm" data-act="sheet" data-s="today">Change / skip today</button></div></div>`;
  } else {
   const wt=S.walkTimer,isWalk=p==='walk30'||p==='long'||p==='light'||p==='run';
   main=`<div class="card"><span class="pill">Today</span><h2 style="margin:8px 0 4px">${esc(planName(p))}</h2>
@@ -599,18 +597,18 @@ function viewWorkouts(){
  const hist=[...S.sessions].reverse().slice(0,15);
  const walks=[...S.walks].sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,15);
  const rtList=k=>`<div class="list">${ROUTINES[k].items.map((it,i)=>`<div data-act="ritem" data-k="${k}" data-i="${i}" style="cursor:pointer"><div class="thumb">${figure(POSES[it.p][POSES[it.p].length>1?1:0])}</div><div class="grow"><b>${esc(it.n)}</b><div class="mut sm">${itemSecs(it)} s${it.side?' · both sides':''}</div></div><span class="mut">›</span></div>`).join('')}</div>`;
- const planCard=p=>{const d=estParts(p),rk=rtKeys(p),circ=CIRCUIT[p],rd=circ?planRounds(p):0;return `<div class="card"><div class="row sp"><h3>${esc(PLAN_TITLE[p])}</h3><span class="mut sm">~${d.total} min</span></div>
- ${circ?`<p class="sm" style="margin:4px 0 0">No dumbbells or mat, just clear floor space. Use it instead of A or B when you're traveling.</p>`:''}
+ const planCard=p=>{const d=estParts(p),rk=rtKeys(p),ne=NOEQ[p];return `<div class="card"><div class="row sp"><h3>${esc(PLAN_TITLE[p])}</h3><span class="mut sm">~${d.total} min</span></div>
+ ${ne?`<p class="sm" style="margin:4px 0 0">No dumbbells or mat, just clear floor space. Use it instead of A or B when you're traveling.</p>`:''}
  <p class="mut sm" style="margin:2px 0 0">${durLine(p)}</p>
  ${sectionHead(1,'Warm-up',d.w?d.w+' min':'off in Settings')}${d.w?rtList(rk.w):''}
- ${sectionHead(2,'Main workout',(circ?rd+' round'+(rd>1?'s':'')+' · ':'')+'~'+d.main+' min')}
- ${circ?`<p class="mut sm" style="margin:0 0 4px">Do each exercise once, then start the next round. Rest about 30–60 s between exercises and up to 90 s between rounds.</p>`:''}
- <div class="list">${S.plans[p].map(e=>{const x=EX[e.ex];return `<div data-act="exinfo" data-ex="${e.ex}" style="cursor:pointer"><div class="thumb">${figure(POSES[x.pose][POSES[x.pose].length>1?1:0])}</div><div class="grow"><b>${esc(x.name)}</b><div class="mut sm">${circ?(e.secs?rngS(e)+' s':rngR(e)+(x.side?'':' reps'))+(x.side?' '+x.side:'')+' · '+esc(x.focus.toLowerCase()):`${e.sets} × ${e.secs?rngS(e)+' s':rngR(e)}${x.side?' '+x.side:''}${x.start?' · '+startText(e.ex):(x.load?' · bodyweight first':'')}`}</div></div><span class="mut">›</span></div>`}).join('')}</div>
+ ${sectionHead(2,'Main workout','~'+d.main+' min')}
+ ${ne?`<p class="mut sm" style="margin:0 0 4px">Do all sets of one exercise, then move to the next. Rest about 30–60 s between sets.</p>`:''}
+ <div class="list">${S.plans[p].map(e=>{const x=EX[e.ex];return `<div data-act="exinfo" data-ex="${e.ex}" style="cursor:pointer"><div class="thumb">${figure(POSES[x.pose][POSES[x.pose].length>1?1:0])}</div><div class="grow"><b>${esc(x.name)}</b><div class="mut sm">${e.sets} × ${e.secs?rngS(e)+' s':rngR(e)}${x.side?' '+x.side:''}${x.start?' · '+startText(e.ex):(x.load?' · bodyweight first':'')}</div></div><span class="mut">›</span></div>`}).join('')}</div>
  ${sectionHead(3,'Cooldown',d.c?'~'+rangeMin(d.c)+' min':'off in Settings')}${d.c?rtList(rk.c):''}
- ${circ?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">How to progress</summary><ul class="cues sm">${C_TIPS.progress.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+ ${ne?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">How to progress</summary><ul class="cues sm">${C_TIPS.progress.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
  <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Safety notes</summary><ul class="cues sm">${C_TIPS.safety.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
- <div class="grid2" style="margin-top:12px"><button class="btn" data-act="sheet" data-s="plan" data-p="${p}">Start</button><button class="btn sec" data-act="sheet" data-s="editplan" data-p="${p}">${circ?'Edit rounds &amp; reps':'Edit plan &amp; loads'}</button></div>
- ${circ?`<button class="btn full ${S.sched.travel?'':'sec'}" style="margin-top:8px" data-act="travel">${S.sched.travel?'Travel mode is on · switch back to A/B':'Travel mode: use C on strength days'}</button>
+ <div class="grid2" style="margin-top:12px"><button class="btn" data-act="sheet" data-s="plan" data-p="${p}">Start</button><button class="btn sec" data-act="sheet" data-s="editplan" data-p="${p}">${ne?'Edit sets &amp; reps':'Edit plan &amp; loads'}</button></div>
+ ${ne?`<button class="btn full ${S.sched.travel?'':'sec'}" style="margin-top:8px" data-act="travel">${S.sched.travel?'Travel mode is on · switch back to A/B':'Travel mode: use C on strength days'}</button>
  <p class="mut sm" style="margin:6px 0 0">Travel mode swaps A/B for C on your strength days until you turn it off. For a single day, use “Change today's plan” on Today.</p>`:''}</div>`};
  return `<h1>Workouts</h1><p class="mut" style="margin:8px 0 0">Tap any move to see how it looks and the cues.</p>
  <h2>Running</h2>
@@ -766,10 +764,7 @@ function startWorkout(plan,light){
  unlockAudio();
  const steps=[],rk=rtKeys(plan);
  if(S.profile.warmup!==false)steps.push({type:'routine',key:rk.w});
- if(CIRCUIT[plan]){// rounds: one set of every exercise per round; an exercise with fewer sets drops out of later rounds
-  const rounds=light?1:planRounds(plan);
-  for(let r=1;r<=rounds;r++)S.plans[plan].forEach(e=>{if(e.sets>=r)steps.push({type:'ex',ex:e.ex,sets:1,reps:e.reps,repsMax:e.repsMax,secs:e.secs,secsMax:e.secsMax,round:r,rounds})})}
- else S.plans[plan].forEach(e=>steps.push({type:'ex',ex:e.ex,sets:light?Math.min(e.sets,2):e.sets,reps:e.reps,repsMax:e.repsMax,secs:e.secs,secsMax:e.secsMax}));
+ S.plans[plan].forEach(e=>steps.push({type:'ex',ex:e.ex,sets:light?Math.min(e.sets,NOEQ[plan]?1:2):e.sets,reps:e.reps,repsMax:e.repsMax,secs:e.secs,secsMax:e.secsMax}));
  if(S.profile.cooldown!==false)steps.push({type:'routine',key:rk.c});
  const log=steps.map(st=>st.type==='ex'?[...Array(st.sets)].map(()=>({w:EX[st.ex].load?String(lastWeightFor(st.ex)):'',r:st.secs?st.secs:st.reps,done:false})):[]);
  S.active={id:uid(),plan,light:!!light,startedAt:new Date().toISOString(),idx:0,steps,log,rt:{},acc:0,runStart:Date.now(),paused:false,rest:null,hold:null,seen:Date.now()};
@@ -791,22 +786,15 @@ function startTimer(kind,secs,extra={}){const A=S.active;if(A.paused){toast('Res
  unlockAudio();const ms=secs*1000;A[kind]=Object.assign({dur:ms,rem:ms,endsAt:Date.now()+ms,step:A.idx,auto:false,mid:false},extra);save();render()}
 function timerEnded(kind){
  const A=S.active,t=A[kind];if(!t)return;
- if(kind==='rest'){A.rest=null;beep(2);toast(A.steps[A.idx].round?'Rest over. Go when you are ready.':'Rest over. Next set when you are ready.');save();return render()}
+ if(kind==='rest'){A.rest=null;beep(2);toast('Rest over. Next set when you are ready.');save();return render()}
  A.hold=null;beep(3,988);
  const st=A.steps[t.step];
- if(st.type==='ex'){const row=A.log[t.step][t.set];if(row){row.done=true;row.r=st.round?Math.round(t.dur/1000/(t.side?2:1)):st.secs}
-  if(st.round&&circuitNext())return;
-  const left=A.log[t.step].some(r=>!r.done);if(left&&S.profile.restSec>0)startTimer('rest',S.profile.restSec);else{save();render()}return}
+ if(st.type==='ex'){const row=A.log[t.step][t.set];if(row){row.done=true;row.r=st.secs}
+  const left=A.log[t.step].some(r=>!r.done),rsec=restFor(A.plan);if(left&&rsec>0)startTimer('rest',rsec);else{save();render()}return}
  const R=ROUTINES[st.key],rs=rtState(A,t.step);rs.done[t.item]=true;
  if(t.item<R.items.length-1)return startItem(t.step,t.item+1);
  toast(R.title+' complete. Tap Next when you are ready.');save();render();
 }
-// rounds: after an exercise is done, move on to the next one and rest there (longer before a new round)
-function circuitNext(){const A=S.active,st=A.steps[A.idx],nx=A.steps[A.idx+1];
- if(A.paused||!nx||nx.type!=='ex')return false;
- const newRound=nx.round!==st.round;A.idx++;A.hold=null;A.rest=null;
- if(S.profile.restSec>0)startTimer('rest',newRound?C_ROUND_REST:C_REST,{newRound});else{save();render()}
- $('#player').scrollTop=0;return true}
 function tick(){
  const A=S.active;if(!A||!ui.player)return;
  A.seen=Date.now();
@@ -837,19 +825,17 @@ function renderPlayer(){
   <div class="card list" style="margin-top:12px">${R.items.map((x,j)=>`<div data-act="rtgo" data-i="${j}" style="cursor:pointer"><span class="setn" style="${rs.done[j]?'background:var(--acc);color:#fff':''}">${rs.done[j]?'✓':j+1}</span><div class="grow" style="${j===rs.i?'font-weight:700':''}">${esc(x.n)}</div><span class="mut sm">${itemSecs(x)} s</span></div>`).join('')}</div>`;
  } else {
   const e=EX[st.ex],rows=A.log[A.idx],unit=dbU(),side=e.side?' '+e.side:'';secName='Main workout';
-  const rd=st.round,target=rd?(st.secs?rngS(st)+' s':rngR(st)+(e.side?'':' reps'))+side:st.secs?`${st.sets} × ${rngS(st)} s${side}`:`${st.sets} × ${rngR(st)}${side}`;
-  body=`${rd?`<div class="row sp" style="margin:12px 0 0"><span class="pill">Round ${rd} of ${st.rounds}</span><span class="mut sm">Exercise ${A.steps.slice(0,A.idx+1).filter(x=>x.round===rd).length} of ${A.steps.filter(x=>x.round===rd).length}</span></div>`:''}
-  <div class="row sp" style="margin:10px 0 6px"><div class="grow"><h2 style="margin:0">${esc(e.name)}</h2><div class="mut sm">${esc(e.focus)}</div></div><span class="pill">${target}</span></div>
+  const target=st.secs?`${st.sets} × ${rngS(st)} s${side}`:`${st.sets} × ${rngR(st)}${side}`;
+  body=`<div class="row sp" style="margin:10px 0 6px"><div class="grow"><h2 style="margin:0">${esc(e.name)}</h2><div class="mut sm">${esc(e.focus)}</div></div><span class="pill">${target}</span></div>
   <div class="card" style="padding:10px">${mediaBlock(st.ex,e.pose,e.fl)}</div>
   ${e.start?`<div class="tip sm">Suggested starting load: <b>${startText(st.ex)}</b>. Edit it below any time. Pick a load you can control with good form.</div>`:(e.load?`<div class="tip sm">Bodyweight at first. Add a dumbbell once it feels easy.</div>`:'')}
   <div class="card" style="padding:4px 16px"><div class="row sp" data-act="cues" style="cursor:pointer;padding:8px 0"><b>Form cues</b><span class="mut">${ui.showCues?'Hide':'Show'}</span></div>${ui.showCues?`<ul class="cues sm" style="margin-top:0">${e.cues.concat(GENERAL_CUES).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}</div>
-  <div class="card"><h3 style="margin-bottom:6px">${rd?'This round':'Sets'}</h3>${e.start?`<div class="mut sm" style="margin-bottom:4px">Weight is for ${e.start[1]}.</div>`:''}
-  ${rows.map((r,i)=>st.secs?`<div class="setrow ${r.done?'done':''}"><span class="setn">${i+1}</span><div class="grow">${r.done?(rd?`<b>Hold done</b>`:`<b>${st.secs} s hold done</b>`):`${rngS(st)} s${e.side?' each side':''}`}</div>${rd&&r.done?`<label class="fld" style="max-width:96px"><input inputmode="numeric" data-k="r" data-i="${i}" value="${esc(r.r)}"><small>sec${e.side?' / side':''}</small></label>`:''}${e.load?`<label class="fld" style="max-width:96px"><input inputmode="decimal" data-k="w" data-i="${i}" value="${esc(r.w)}" placeholder="opt."><small>${unit}</small></label>`:''}${r.done?`<button class="chk" data-act="setdone" data-i="${i}" aria-label="Undo set">✓</button>`:`<button class="btn sm" data-act="startHold" data-secs="${st.secs*(e.side?2:1)}" data-set="${i}" data-side="${e.side?1:''}" ${hold?'disabled':''}>Start</button>`}</div>`
+  <div class="card"><h3 style="margin-bottom:6px">Sets</h3>${e.start?`<div class="mut sm" style="margin-bottom:4px">Weight is for ${e.start[1]}.</div>`:''}
+  ${rows.map((r,i)=>st.secs?`<div class="setrow ${r.done?'done':''}"><span class="setn">${i+1}</span><div class="grow">${r.done?`<b>${st.secs} s hold done</b>`:`${rngS(st)} s${e.side?' each side':''}`}</div>${e.load?`<label class="fld" style="max-width:96px"><input inputmode="decimal" data-k="w" data-i="${i}" value="${esc(r.w)}" placeholder="opt."><small>${unit}</small></label>`:''}${r.done?`<button class="chk" data-act="setdone" data-i="${i}" aria-label="Undo set">✓</button>`:`<button class="btn sm" data-act="startHold" data-secs="${st.secs*(e.side?2:1)}" data-set="${i}" data-side="${e.side?1:''}" ${hold?'disabled':''}>Start</button>`}</div>`
    :`<div class="setrow ${r.done?'done':''}"><span class="setn">${i+1}</span>${e.load?`<label class="fld"><input inputmode="decimal" data-k="w" data-i="${i}" value="${esc(r.w)}" placeholder="${esc(startVal(st.ex)||'BW')}"><small>${unit}</small></label>`:''}<label class="fld"><input inputmode="numeric" data-k="r" data-i="${i}" value="${esc(r.r)}"><small>reps</small></label><button class="chk" data-act="setdone" data-i="${i}" aria-label="Complete set ${i+1}">✓</button></div>`).join('')}
-  ${rd?`<p class="mut sm" style="margin:8px 0 0">${st.secs?'When the hold ends you can change the seconds if you held longer or shorter. ':`${e.side?'Reps are per '+e.side.replace('per ','')+'. ':''}Enter the reps you did, then tap ✓. `}After this, the next exercise comes up with a short rest.</p>`
-   :`${st.secs?'':`<p class="mut sm" style="margin:8px 0 0">${e.side?'Reps are per '+e.side.replace('per ','')+'. ':''}Tap ✓ after each set. Partial sets are saved too.</p>`}
-  <button class="btn sm sec" style="margin-top:8px" data-act="addset">+ Add set</button>`}</div>
-  ${hold?timerCard('hold',e.side?'Hold (switch sides halfway)':'Hold',hold):''}${rest?timerCard('rest',rd?(rest.newRound?`Rest before round ${rd} (up to 90 s)`:'Rest 30–60 s, then this exercise'):'Rest (60–90 s suggested)',rest):''}`;
+  ${st.secs?'':`<p class="mut sm" style="margin:8px 0 0">${e.side?'Reps are per '+e.side.replace('per ','')+'. ':''}Tap ✓ after each set. Partial sets are saved too.</p>`}
+  <button class="btn sm sec" style="margin-top:8px" data-act="addset">+ Add set</button></div>
+  ${hold?timerCard('hold',e.side?'Hold (switch sides halfway)':'Hold',hold):''}${rest?timerCard('rest',PLAN_REST[A.plan]?'Rest (30–60 s suggested)':'Rest (60–90 s suggested)',rest):''}`;
  }
  const last=A.idx===n-1,cur=role(st);
  const secs=[['warmup','Warm-up'],['ex','Main workout'],['cooldown','Cooldown']].filter(([k])=>A.steps.some(x=>role(x)===k));
@@ -880,7 +866,7 @@ function stopAsk(){
 }
 function finishWorkout(){
  const A=S.active;if(!A)return;
- const sets=[];A.steps.forEach((st,i)=>{if(st.type!=='ex')return;A.log[i].forEach((r,j)=>sets.push({exId:st.ex,name:EX[st.ex].name,set:st.round||j+1,weight:parseFloat(String(r.w).replace(',','.'))||0,unit:dbU(),reps:st.secs?0:(parseInt(r.r)||0),secs:st.secs?(st.round?(parseInt(r.r)||st.secs):st.secs):0,target:st.secs||st.reps,done:r.done}))});
+ const sets=[];A.steps.forEach((st,i)=>{if(st.type!=='ex')return;A.log[i].forEach((r,j)=>sets.push({exId:st.ex,name:EX[st.ex].name,set:j+1,weight:parseFloat(String(r.w).replace(',','.'))||0,unit:dbU(),reps:st.secs?0:(parseInt(r.r)||0),secs:st.secs||0,target:st.secs||st.reps,done:r.done}))});
  const dur=Math.round(elapsed(A)/1000),total=sets.length,done=sets.filter(s=>s.done).length;
  const s={id:A.id,plan:A.plan,light:A.light,startedAt:A.startedAt,completedAt:new Date().toISOString(),status:'completed',durationSec:dur,sets,note:'',partial:done<total};
  S.sessions.push(s);S.active=null;ui.player=false;wakeOff();save();closeSheet();render();summarySheet(s);
@@ -897,7 +883,7 @@ function summarySheet(s){
  sheet(`<h3>Nice work${s.partial?' (partial session)':''}</h3><p class="mut sm" style="margin-top:2px">Every session counts, even a short one.</p>
  <div class="grid3" style="margin:12px 0"><div class="metric"><span>Duration</span><b>${Math.max(1,Math.round(s.durationSec/60))} min</b></div><div class="metric"><span>Exercises</span><b>${exs.length}</b></div><div class="metric"><span>Sets</span><b>${done.length}</b></div></div>
  ${recsL.length?`<div class="tip">${recsL.map(esc).join('<br><br>')}</div>`:''}
- ${CIRCUIT[s.plan]?`<div class="tip">Next time, change only one thing: a few more reps within the ranges, 5 more seconds on the planks, or one more round once these rounds feel controlled and you recover well. Sore abs or legs? Walk instead and leave Workout C for another day.</div>`:''}
+ ${NOEQ[s.plan]?`<div class="tip">Next time, change only one thing: a few more reps within the ranges, 5 more seconds on the planks, or a third set once 2 sets feel controlled and you recover well. Sore abs or legs? Walk instead and leave Workout C for another day.</div>`:''}
  <label class="l">Notes (optional)</label><textarea id="sn" rows="2" placeholder="How did it feel?"></textarea>
  <button class="btn full" style="margin-top:12px" data-act="saveNote" data-id="${s.id}">Done</button>`);
 }
@@ -936,8 +922,7 @@ const A_={
  travel(){S.sched.travel=!S.sched.travel;save();render();toast(S.sched.travel?'Travel mode on. Strength days use Workout C.':'Travel mode off. Back to Workouts A and B.')},
  setToday(d){const k=dkey(new Date());if(d.p)S.sched.override[k]=d.p;else delete S.sched.override[k];save();closeSheet();render()},
  savePlan(d){const p=d.p;S.startLoads=S.startLoads||{};
-  const rd=$('#pe-rounds')?parseInt($('#pe-rounds').value):NaN;if($('#pe-rounds')&&!(rd>=1&&rd<=5)){toast('Rounds: choose 1 to 5.');return}
-  S.plans[p].forEach((e,i)=>{const sets=$('#pe-s'+i)?parseInt($('#pe-s'+i).value):rd,r=parseInt($('#pe-r'+i).value),m=parseInt($('#pe-m'+i).value),l=$('#pe-l'+i)?parseFloat($('#pe-l'+i).value.replace(',','.')):NaN;
+  S.plans[p].forEach((e,i)=>{const sets=parseInt($('#pe-s'+i).value),r=parseInt($('#pe-r'+i).value),m=parseInt($('#pe-m'+i).value),l=$('#pe-l'+i)?parseFloat($('#pe-l'+i).value.replace(',','.')):NaN;
    if(sets>0&&sets<=10)e.sets=sets;
    const k=e.secs?'secs':'reps',kM=k+'Max';
    if(r>0&&r<=300){e[k]=r;if(m>r)e[kM]=m;else delete e[kM]}
@@ -952,8 +937,7 @@ const A_={
  next(){goStep(S.active.idx+1)},prev(){goStep(S.active.idx-1)},skipStep(){const A=S.active;if(A.idx===A.steps.length-1)stopAsk();else goStep(A.idx+1)},
  cues(){ui.showCues=!ui.showCues;renderPlayer()},
  setdone(d){const A=S.active,row=A.log[A.idx][+d.i];row.done=!row.done;
-  if(row.done&&A.steps[A.idx].round&&circuitNext()){beep(1,740);return}
-  if(row.done&&!A.paused&&A.log[A.idx].some(r=>!r.done)&&S.profile.restSec>0){startTimer('rest',S.profile.restSec);return}
+  if(row.done&&!A.paused&&A.log[A.idx].some(r=>!r.done)&&restFor(A.plan)>0){startTimer('rest',restFor(A.plan));return}
   if(row.done)beep(1,740);if(!row.done)A.rest=null;save();renderPlayer()},
  startHold(d){startTimer('hold',+d.secs,{set:+d.set,side:!!d.side})},
  tpause(d){const t=S.active[d.k];if(t&&t.endsAt){t.rem=Math.max(0,t.endsAt-Date.now());t.endsAt=null;save();renderPlayer()}},
